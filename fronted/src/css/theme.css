@@ -1,0 +1,413 @@
+html.light {
+  --el-bg-color: #ffffff;
+  --el-bg-color-page: #f5f7fa;
+  --el-text-color-primary: #303133;
+  --el-text-color-regular: #606266;
+  --el-text-color-secondary: #909399;
+  --el-text-color-placeholder: #c0c4cc;
+  --el-border-color: #dcdfe6;
+  --el-border-color-light: #e4e7ed;
+  --el-border-color-lighter: #ebeef5;
+  --el-border-color-extra-light: #f2f6fc;
+  --el-border-color-dark: #d4d7de;
+  --el-border-color-base: #dcdfe6;
+  --el-fill-color: #f0f2f5;
+  --el-fill-color-light: #f5f7fa;
+  --el-fill-color-lighter: #fafafa;
+  --el-fill-color-extra-light: #fafcff;
+  --el-fill-color-dark: #ebedf0;
+  --el-fill-color-darker: #e6e8eb;
+  --el-fill-color-blank: #ffffff;
+  --el-box-shadow-light: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+  --el-box-shadow-base: 0 2px 4px rgba(0, 0, 0, .12), 0 0 6px rgba(0, 0, 0, .04);
+  --el-box-shadow-dark: 0 2px 8px 0 rgba(0, 0, 0, 0.2);
+  --el-overlay-color: rgba(0, 0, 0, 0.5);
+  --el-mask-color: rgba(255, 255, 255, 0.9);
+  --el-color-white: #ffffff;
+  --el-color-black: #000000;
+  --el-color-primary: #409eff;
+  --el-color-primary-light-3: #79bbff;
+  --el-color-primary-light-5: #a0cfff;
+  --el-color-primary-light-7: #c6e2ff;
+  --el-color-primary-light-8: #d9ecff;
+  --el-color-primary-light-9: #ecf5ff;
+  --el-color-primary-dark-2: #337ecc;
+  --el-color-success: #67c23a;
+  --el-color-success-light-3: #95d475;
+  --el-color-success-light-5: #b3e19d;
+  --el-color-success-light-7: #d1edc4;
+  --el-color-success-light-8: #e1f3d8;
+  --el-color-success-light-9: #f0f9eb;
+  --el-color-success-dark-2: #529b2e;
+  --el-color-warning: #e6a23c;
+  --el-color-warning-light-3: #eebe77;
+  --el-color-warning-light-5: #f3d19e;
+  --el-color-warning-light-7: #f8e3c5;
+  --el-color-warning-light-8: #faecd8;
+  --el-color-warning-light-9: #fdf6ec;
+  --el-color-warning-dark-2: #b88230;
+  --el-color-danger: #f56c6c;
+  --el-color-danger-light-3: #f89898;
+  --el-color-danger-light-5: #fab6b6;
+  --el-color-danger-light-7: #fde2e2;
+  --el-color-danger-light-8: #fef0f0;
+  --el-color-danger-light-9: #fef2f2;
+  --el-color-danger-dark-2: #c45656;
+  --el-color-error: #f56c6c;
+  --el-color-info: #909399;
+  --el-color-info-light-3: #b1b3b8;
+  --el-color-info-light-5: #c8c9cc;
+  --el-color-info-light-7: #dedfe0;
+  --el-color-info-light-8: #e9e9eb;
+  --el-color-info-light-9: #f4f4f5;
+  --el-color-info-dark-2: #73767a;
+  --main-color: #409eff;
+  --card-bg: #ffffff;
+  --card-hover-bg: #f5f7fa;
+  --table-header-bg: #f5f7fa;
+  --table-row-hover-bg: #f5f7fa;
+  --input-bg: #ffffff;
+  --input-border: #dcdfe6;
+  --input-border-hover: #c0c4cc;
+  --input-focus-border: #409eff;
+  --button-primary-bg: #409eff;
+  --button-primary-hover: #66b1ff;
+  --button-primary-active: #3a8ee6;
+  --button-default-bg: #ffffff;
+  --button-default-border: #dcdfe6;
+  --button-default-hover: #ecf5ff;
+  --button-default-active: #d9ecff;
+  --scrollbar-bg: #f5f7fa;
+  --scrollbar-thumb: #dcdfe6;
+  --scrollbar-thumb-hover: #c0c4cc;
+}
+
+html.dark {
+  --el-bg-color: #1a1a1a;
+  --el-bg-color-page: #141414;
+  --el-text-color-primary: #e5eaf3;
+  --el-text-color-regular: #cfd3dc;
+  --el-text-color-secondary: #a3a6ad;
+  --el-text-color-placeholder: #8d9099;
+  --el-border-color: #4c4d4f;
+  --el-border-color-light: #414243;
+  --el-border-color-lighter: #363637;
+  --el-border-color-extra-light: #2b2b2c;
+  --el-border-color-dark: #58585b;
+  --el-border-color-base: #4c4d4f;
+  --el-fill-color: #2b2b2c;
+  --el-fill-color-light: #363637;
+  --el-fill-color-lighter: #414243;
+  --el-fill-color-extra-light: #4c4d4f;
+  --el-fill-color-dark: #272727;
+  --el-fill-color-darker: #222223;
+  --el-fill-color-blank: #1a1a1a;
+  --el-box-shadow-light: 0 2px 12px 0 rgba(0, 0, 0, 0.3);
+  --el-box-shadow-base: 0 2px 4px rgba(0, 0, 0, .4), 0 0 6px rgba(0, 0, 0, .12);
+  --el-box-shadow-dark: 0 2px 8px 0 rgba(0, 0, 0, 0.5);
+  --el-overlay-color: rgba(0, 0, 0, 0.7);
+  --el-mask-color: rgba(0, 0, 0, 0.8);
+  --el-color-white: #ffffff;
+  --el-color-black: #000000;
+  --el-color-primary: #409eff;
+  --el-color-primary-light-3: #79bbff;
+  --el-color-primary-light-5: #a0cfff;
+  --el-color-primary-light-7: #c6e2ff;
+  --el-color-primary-light-8: #d9ecff;
+  --el-color-primary-light-9: #ecf5ff;
+  --el-color-primary-dark-2: #337ecc;
+  --el-color-success: #67c23a;
+  --el-color-success-light-3: #95d475;
+  --el-color-success-light-5: #b3e19d;
+  --el-color-success-light-7: #d1edc4;
+  --el-color-success-light-8: #e1f3d8;
+  --el-color-success-light-9: #f0f9eb;
+  --el-color-success-dark-2: #529b2e;
+  --el-color-warning: #e6a23c;
+  --el-color-warning-light-3: #eebe77;
+  --el-color-warning-light-5: #f3d19e;
+  --el-color-warning-light-7: #f8e3c5;
+  --el-color-warning-light-8: #faecd8;
+  --el-color-warning-light-9: #fdf6ec;
+  --el-color-warning-dark-2: #b88230;
+  --el-color-danger: #f56c6c;
+  --el-color-danger-light-3: #f89898;
+  --el-color-danger-light-5: #fab6b6;
+  --el-color-danger-light-7: #fde2e2;
+  --el-color-danger-light-8: #fef0f0;
+  --el-color-danger-light-9: #fef2f2;
+  --el-color-danger-dark-2: #c45656;
+  --el-color-error: #f56c6c;
+  --el-color-info: #909399;
+  --el-color-info-light-3: #b1b3b8;
+  --el-color-info-light-5: #c8c9cc;
+  --el-color-info-light-7: #dedfe0;
+  --el-color-info-light-8: #e9e9eb;
+  --el-color-info-light-9: #f4f4f5;
+  --el-color-info-dark-2: #73767a;
+  --main-color: #60a5fa;
+  --card-bg: #242424;
+  --card-hover-bg: #2b2b2c;
+  --table-header-bg: #2b2b2c;
+  --table-row-hover-bg: #2b2b2c;
+  --input-bg: #1a1a1a;
+  --input-border: #4c4d4f;
+  --input-border-hover: #606266;
+  --input-focus-border: #60a5fa;
+  --button-primary-bg: #60a5fa;
+  --button-primary-hover: #7bb8ff;
+  --button-primary-active: #4a90e2;
+  --button-default-bg: #242424;
+  --button-default-border: #4c4d4f;
+  --button-default-hover: #363637;
+  --button-default-active: #414243;
+  --scrollbar-bg: #1a1a1a;
+  --scrollbar-thumb: #4c4d4f;
+  --scrollbar-thumb-hover: #606266;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+body {
+  background-color: var(--el-bg-color-page);
+  color: var(--el-text-color-primary);
+  min-height: 100vh;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--scrollbar-bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+}
+
+.el-card {
+  background-color: var(--card-bg) !important;
+  border-color: var(--el-border-color) !important;
+  color: var(--el-text-color-primary) !important;
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+
+.el-card:hover {
+  background-color: var(--card-hover-bg) !important;
+}
+
+.el-button--primary {
+  background-color: var(--button-primary-bg) !important;
+  border-color: var(--button-primary-bg) !important;
+  color: #ffffff !important;
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.el-button--primary:hover {
+  background-color: var(--button-primary-hover) !important;
+  border-color: var(--button-primary-hover) !important;
+}
+
+.el-button--primary:active {
+  background-color: var(--button-primary-active) !important;
+  border-color: var(--button-primary-active) !important;
+}
+
+.el-button--default {
+  background-color: var(--button-default-bg) !important;
+  border-color: var(--button-default-border) !important;
+  color: var(--el-text-color-primary) !important;
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.el-button--default:hover {
+  background-color: var(--button-default-hover) !important;
+  border-color: var(--button-default-hover) !important;
+}
+
+.el-button--default:active {
+  background-color: var(--button-default-active) !important;
+  border-color: var(--button-default-active) !important;
+}
+
+.el-input__wrapper {
+  background-color: var(--input-bg) !important;
+  border-color: var(--input-border) !important;
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.el-input__wrapper:hover {
+  border-color: var(--input-border-hover) !important;
+}
+
+.el-input__wrapper.is-focus {
+  border-color: var(--input-focus-border) !important;
+}
+
+.el-input__inner {
+  color: var(--el-text-color-primary) !important;
+  background-color: transparent !important;
+}
+
+.el-input__inner::placeholder {
+  color: var(--el-text-color-placeholder) !important;
+}
+
+.el-table {
+  background-color: var(--card-bg) !important;
+  color: var(--el-text-color-primary) !important;
+}
+
+.el-table th.el-table__cell {
+  background-color: var(--table-header-bg) !important;
+  color: var(--el-text-color-primary) !important;
+}
+
+.el-table tr:hover > td {
+  background-color: var(--table-row-hover-bg) !important;
+}
+
+.el-table td.el-table__cell {
+  border-color: var(--el-border-color) !important;
+}
+
+.el-table th.el-table__cell {
+  border-color: var(--el-border-color) !important;
+}
+
+.el-dialog {
+  background-color: var(--card-bg) !important;
+}
+
+.el-drawer {
+  background-color: var(--card-bg) !important;
+}
+
+.el-select-dropdown {
+  background-color: var(--card-bg) !important;
+  border-color: var(--el-border-color) !important;
+}
+
+.el-select-dropdown__item {
+  color: var(--el-text-color-primary) !important;
+}
+
+.el-select-dropdown__item:hover {
+  background-color: var(--el-fill-color-light) !important;
+}
+
+.el-select-dropdown__item.is-selected {
+  color: var(--el-color-primary) !important;
+}
+
+.el-message {
+  background-color: var(--card-bg) !important;
+  border-color: var(--el-border-color) !important;
+  color: var(--el-text-color-primary) !important;
+}
+
+.el-notification {
+  background-color: var(--card-bg) !important;
+  border-color: var(--el-border-color) !important;
+  color: var(--el-text-color-primary) !important;
+}
+
+.el-popover {
+  background-color: var(--card-bg) !important;
+  border-color: var(--el-border-color) !important;
+  color: var(--el-text-color-primary) !important;
+}
+
+.el-tooltip__popper {
+  background-color: var(--el-color-black) !important;
+}
+
+.el-dropdown-menu {
+  background-color: var(--card-bg) !important;
+  border-color: var(--el-border-color) !important;
+}
+
+.el-dropdown-menu__item {
+  color: var(--el-text-color-primary) !important;
+}
+
+.el-dropdown-menu__item:hover {
+  background-color: var(--el-fill-color-light) !important;
+}
+
+.el-menu {
+  background-color: var(--card-bg) !important;
+  border-color: var(--el-border-color) !important;
+}
+
+.el-menu-item {
+  color: var(--el-text-color-primary) !important;
+}
+
+.el-menu-item:hover {
+  background-color: var(--el-fill-color-light) !important;
+}
+
+.el-menu-item.is-active {
+  color: var(--el-color-primary) !important;
+  background-color: var(--el-color-primary-light-9) !important;
+}
+
+.el-form-item__label {
+  color: var(--el-text-color-regular) !important;
+}
+
+.el-textarea__inner {
+  background-color: var(--input-bg) !important;
+  border-color: var(--input-border) !important;
+  color: var(--el-text-color-primary) !important;
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.el-textarea__inner:hover {
+  border-color: var(--input-border-hover) !important;
+}
+
+.el-textarea__inner:focus {
+  border-color: var(--input-focus-border) !important;
+}
+
+.el-textarea__inner::placeholder {
+  color: var(--el-text-color-placeholder) !important;
+}
+
+.el-tag {
+  background-color: var(--el-fill-color-light) !important;
+  border-color: var(--el-border-color-light) !important;
+  color: var(--el-text-color-primary) !important;
+}
+
+.el-alert {
+  background-color: var(--el-fill-color-light) !important;
+  border-color: var(--el-border-color-light) !important;
+  color: var(--el-text-color-primary) !important;
+}
+
+.el-skeleton {
+  background-color: var(--el-fill-color-light) !important;
+}
+
+.el-skeleton__item {
+  background-color: var(--el-fill-color) !important;
+}

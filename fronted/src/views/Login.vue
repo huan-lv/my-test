@@ -1,0 +1,184 @@
+<template>
+    <!-- {{$t('login.title') }} -->
+    <div class="login-contain">
+        <el-form ref="ruleFormRef" style="max-width: 600px" :model="ruleForm" status-icon :rules="rules"
+            label-width="auto" class="demo-ruleForm">
+            <el-form-item :label="$t('login.user')" prop="username">
+                <el-input v-model="ruleForm.username" type="username" autocomplete="off"
+                    @keydown.enter.prevent="enterSub" />
+            </el-form-item>
+            <el-form-item :label="$t('login.password')" prop="password">
+                <el-input v-model="ruleForm.password" type="password" autocomplete="off"
+                    @keydown.enter.prevent="enterSub" />
+            </el-form-item>
+            <!-- 提交 -->
+            <el-form-item>
+                <el-button type="primary" @click="throttleBtn" id="Btn">
+                    {{ $t('common.login') }}
+                </el-button>
+                <el-button @click="throttleRest">{{ $t('common.reset') }}</el-button>
+            </el-form-item>
+        </el-form>
+    </div>
+    <!-- 语言切换 -->
+    <div style="position: absolute; top: 10px; left: 20px; z-index: 999;">
+        <el-select v-model="value" placeholder="语言" style="width: 240px">
+            <el-option v-for="item in options" :key="item.value" :label="item.label" :value="item.value" />
+        </el-select>
+    </div>
+    <!-- 主题切换 -->
+    <div class="setting-page">
+        <ThemeSwitcher />
+    </div>
+</template>
+
+<script lang="ts" setup>
+import { reactive, ref, watch } from 'vue'
+import type { FormInstance, FormRules } from 'element-plus'
+import { useAuthStore } from '../store'
+import { useRouterStore } from '../store/router'
+import { useRouter } from 'vue-router'
+import { ws } from '../utils/myWebSocket'
+import ThemeSwitcher from '../components/ThemeSwitcher.vue'
+const router = useRouter()
+// 这个得到Ref对象，值就是整个表单 在dom挂载后才有值
+const ruleFormRef = ref<FormInstance>()
+const authStore = useAuthStore()
+const routerStore = useRouterStore()
+// 在ts中，若某个变量不需要使用，可用 _ 表示「忽略该变量」
+const validateuser = (_rule: any, value: any, callback: any) => {
+    if (value === '') {
+        callback(new Error('Please input the username'))
+    } else {
+        callback()
+    }
+}
+
+const validatePass = (_rule: any, value: any, callback: any) => {
+    if (value === '') {
+        callback(new Error('Please input the password'))
+    } else {
+        callback()
+    }
+}
+//enter
+const enterSub = () => {
+    throttleBtn()
+}
+const ruleForm = reactive({
+    username: '',
+    password: '123456'
+})
+//验证
+const rules = reactive<FormRules<typeof ruleForm>>({
+    username: [{ validator: validateuser, trigger: 'blur' }],
+    password: [{ validator: validatePass, trigger: 'blur' }],
+})
+//登录
+const conLogin = async () => {
+    const isToLogin = await authStore.login(ruleForm)
+    // console.log(isToLogin,'isToLogin');
+    if (isToLogin.code === 200) {
+        ws.connect(authStore.userInfo.userId)
+        sessionStorage.setItem('userInfo', JSON.stringify(authStore.userInfo));
+        routerStore.addMenu(router, 'init')
+        setTimeout(() => {
+            router.push('/home')
+        }, 1500)
+    }
+}
+//表单提交
+const submitForm = (formEl: FormInstance | undefined) => {
+    if (!formEl) return
+    formEl.validate((valid) => {
+        if (valid) {
+            // console.log(ruleForm);
+            conLogin()
+            // console.log('submit!')
+        } else {
+            console.log('error submit!')
+        }
+    })
+}
+//重置
+const resetForm = (formEl: FormInstance | undefined) => {
+    if (!formEl) return
+    formEl.resetFields()
+}
+//按钮节流
+function throttle(fn: Function, time: number) {
+    let timer: any = null;
+    return function (this: unknown, ...args: any[]) {
+        if (!timer) {
+            fn.apply(this, args)
+            timer = setTimeout(() => {
+
+                timer = null
+            }, time)
+        }
+    }
+}
+//登录
+const throttleBtn = throttle(function (this: unknown) {
+    // console.log(this,'this1');
+
+    submitForm(ruleFormRef.value)
+}, 2000)
+//重置
+const throttleRest = throttle(function () {
+    resetForm(ruleFormRef.value)
+}, 2000)
+//语言
+const value = ref(localStorage.getItem('lang') ? localStorage.getItem('lang') : '语言')
+// const getChoose=localStorage.getItem('lang')
+watch(value, () => {
+    // console.log(value.value,'value');
+    if (!value.value) return
+    localStorage.setItem('lang', value.value)
+}, { immediate: true })
+const options = ref([
+    { value: 'zh-CN', label: '中文' },
+    { value: 'en', label: 'English' },
+    { value: 'jp', label: '日本語' },
+    { value: 'ko', label: '한국어' },
+
+])
+
+</script>
+
+<style scoped lang="scss">
+.login-contain {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: var(--el-bg-color-page);
+    transition: background-color 0.3s ease;
+
+    .el-form {
+        background-color: var(--card-bg);
+        width: 350px;
+        border: 1px solid var(--el-border-color);
+        box-shadow: var(--el-box-shadow-light);
+        border-radius: 8px;
+        padding: 5px;
+        transition: background-color 0.3s ease, border-color 0.3s ease;
+
+        :deep(.el-form-item__label) {
+            color: var(--el-text-color-regular);
+        }
+
+        :deep(.el-form-item__content) {
+            justify-content: center;
+        }
+    }
+}
+
+.setting-page {
+    position: absolute;
+    top: 10px;
+    right: 20px;
+    z-index: 999;
+}
+</style>

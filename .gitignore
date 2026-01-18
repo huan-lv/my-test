@@ -1,0 +1,1 @@
+echo -e "node_modules/\ndist/\ndist-electron/\ndist-electron-new/\nbuild/\nrelease/\n*.exe\n*.dmg\n*.zip\n.vscode/" > .gitignore
