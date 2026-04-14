@@ -32,7 +32,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../store/index.ts'
 import { ws } from '@/utils/myWebSocket.ts'
 import ThemeSwitcher from './ThemeSwitcher.vue'
-
+import {deRefresh} from "@/api/auth.ts"
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
@@ -44,10 +44,12 @@ const currentRouteTitle = computed(() => {
 
 const handleLogout = () => {
     authStore.logout()
+    deRefresh()
     ws.send({
         type: "logout",
         userId: userInfo?.userId,
     })
+    ws.close();
     router.push('/login')
 }
 </script>

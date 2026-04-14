@@ -5,10 +5,10 @@ const {
   regUser,
 } = require("../models/authModel.js");
 const { comPwd, hashPwd } = require("../utils/pwd.js");
-const { gernerateToken } = require("../utils/jwt.js");
+const { gernerateAccessToken, gernerateRefreshToken } = require("../utils/jwt.js");
 const login = async (req, res) => {
   try {
-    const { username, password } = req.body;
+    const { username, password, isRemember } = req.body;
     // await hashPwd(password)
     //查找用户
     const user = await searchUserByName(req.db, username);
@@ -36,32 +36,33 @@ const login = async (req, res) => {
     //得到该用户的权限名
     const permissions = await getUserPermission(req.db, user.role_id);
     // console.log(permissions, "permissions");
-
     //生成token
-    const token = gernerateToken({
+    const AccessToken = gernerateAccessToken({
       userId: user.id,
-      username: username,
-      role: user.role_id,
     });
+    // console.log(isRemember, "isRemember");
+    //re
+    if (isRemember) {
+      const RefreshToken = gernerateRefreshToken({
+        userId: user.id,
+      })
+      //session
+      req.session.refreshToken = RefreshToken;
+      req.session.userId = user.id;
+      req.session.cookie.maxAge = 7 * 60 * 60 * 1000;//7h
+      // console.log('生成了refreshToken')
+    }
     //用户信息
     const userInfo = {
       userId: user.id,
       username: username,
       role: user.role_id,
     };
-    // 服务端设置 Cookie（Node.js Express）
-    res.cookie("username", username, {
-      maxAge: 7 * 24 * 60 * 60 * 1000, // 7天过期
-      httpOnly: true, // 防止 XSS 攻击
-    });
-    //session
-    req.session.username = username;
-    req.session.password = password;
     //
     return res.json({
       code: 200,
       data: {
-        token,
+        AccessToken,
         userInfo,
         permissions,
       },
@@ -72,6 +73,7 @@ const login = async (req, res) => {
     return res.status(500).json({ message: "登录失败" });
   }
 };
+//注册用户
 const register = async (req, res) => {
   try {
     let { username, password, roleId, status } = req.body;
@@ -90,4 +92,59 @@ const register = async (req, res) => {
     });
   }
 };
-module.exports = { login, register };
+const OAuthLogin = async (req, res) => {
+  try {
+    let { username, password, roleId, status } = req.body;
+    // console.log(username, 'username')
+    const user = await searchUserByName(req.db, username);
+    console.log(user, 'user')
+    if (!user) {
+      password = await hashPwd(password);
+      const per = await regUser(req.db, [username, password, roleId, status]);
+      // return res.status(200).json({
+      //   code: 200,
+      //   message: "注册成功",
+      // });
+    }
+    //登录
+    //权限
+    const permissions = await getUserPermission(req.db, user.role_id);
+    // console.log(permissions, "permissions");
+    //生成token
+    const AccessToken = gernerateAccessToken({
+      userId: user.id,
+    });
+    //refreshToken
+    const RefreshToken = gernerateRefreshToken({
+      userId: user.id,
+    })
+    //session
+    req.session.refreshToken = RefreshToken;
+    req.session.userId = user.id;
+    req.session.cookie.maxAge = 7 * 60 * 60 * 1000;//7h
+    // console.log('生成了refreshToken')
+    //用户信息
+    const userInfo = {
+      userId: user.id,
+      username: username,
+      role: user.role_id,
+    };
+    res.redirect('http://localhost:5173');
+
+    //返回
+    return res.json({
+      code: 200,
+      data: {
+        AccessToken,
+        userInfo,
+        permissions,
+      },
+      message: "登录成功",
+    });
+
+  } catch (err) {
+    console.error("OAuth2.0出错", err);
+    return res.status(500).json({ message: "OAuth2.0出错" });
+  }
+}
+module.exports = { login, register, OAuthLogin };

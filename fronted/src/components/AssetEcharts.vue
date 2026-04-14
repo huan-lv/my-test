@@ -490,8 +490,11 @@ function getStatusData() {
     // console.log(totalData.value);
 
     totalData.value.forEach((item: any) => {
-        const status = item.status === 1 ? '正常' : item.status === 2 ? '维修中' : '已报废'
+        // console.log(item,'item')
+        const status = item.status === '1' ? '正常' : item.status === '2' ? '维修中' : '已报废'
+        // console.log(status,'status')
         const count = statusMap.get(status) || 0
+        // console.log(count,'count')
         statusMap.set(status, count + 1)
     })
 

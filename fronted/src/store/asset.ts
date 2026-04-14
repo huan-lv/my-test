@@ -32,15 +32,15 @@ export const useAssetStore = defineStore("asset", () => {
   const assetTotal = computed(() => totalData.value.length);
   // 正常资产数量
   const assetNormal = computed(() =>
-    totalData.value.filter((item) =>item.status === 1).length
+    totalData.value.filter((item) =>item.status === '1').length
   );
   // 维修中资产数量
   const assetRepairing = computed(() =>
-    totalData.value.filter((item) => item.status ===2).length
+    totalData.value.filter((item) => item.status ==='2').length
   );
   // 已报废资产数量
   const assetScraped = computed(() =>
-    totalData.value.filter((item) => item.status === 3).length
+    totalData.value.filter((item) => item.status === '3').length
   );
 
   // 默认表单数据
@@ -101,6 +101,7 @@ export const useAssetStore = defineStore("asset", () => {
     if (!userInfo){ loading.value = false; return};
     loading.value = true;
     try {
+      // console.log(typeof userInfo.userId)
       const res = await getAssetInfo(userInfo.userId);
       if (!res || !res.data) {
         ElMessage.error("获取数据失败");

@@ -1,7 +1,7 @@
 <template>
     <div v-loading="loading">
         <div class="header">
-            <el-button type="primary" @click="handleType('add')">{{$t('common.add')}}</el-button>
+            <el-button type="primary" @click="handleType('add')" v-permission="['add_users', 'view_users']">{{$t('common.add')}}</el-button>
             <section>
                 <!-- 防抖 -->
                 <el-input v-model="inputData" style="width: 240px" placeholder="please input"

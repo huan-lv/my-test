@@ -58,7 +58,7 @@ export default defineConfig({
     host: "0.0.0.0",
     //默认启用的端口
     port: 5173,
-    // open: true, //自动打开浏览器
+    open: true, //自动打开浏览器
     cors: true, //跨域  控制谁可以访问 Vite 开发服务器
     //cors详细配置
     // cors: {
@@ -86,7 +86,7 @@ export default defineConfig({
   },
   //构建配置
   build: {
-    target: "es2015",
+    target: "es2022",
     //输出目录
     outDir: "dist",
     //静态资源目录

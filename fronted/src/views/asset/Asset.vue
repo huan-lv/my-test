@@ -2,7 +2,7 @@
     <div v-loading="loading">
         <div class="header">
             <el-button type="primary" @click="handleType('add')"
-                v-permission="['asset:add', 'asset:view']">{{ $t('common.add') }}</el-button>
+                >{{ $t('common.add') }}</el-button>
             <section>
                 <el-input v-model="inputData" style="width: 240px" placeholder="please input"
                     @keyup.enter="debounceBtn" />

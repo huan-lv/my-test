@@ -19,30 +19,38 @@ class WebSocketServer {
             this.handleLogin(ws, msg);
             if (userId !== 1) {
               // setRedis(userId, msg);
-              onMap.get(1).send(
-                JSON.stringify({
+              if (onMap.has(1)) {
+                onMap.get(1).send(
+                  JSON.stringify({
                     type: "userOnline",
                     userId: userId,
                     msg: `用户${userId}上线了`,
-                })
-              );
+                  })
+                );
+              }
             }
             break;
           case "logout":
             this.handleLogout(msg);
-            if (userId !== 1) {
+            if (userId !== 1&&onMap.has(1)) {
               // setRedis(userId, msg);
               onMap.get(1).send(
                 JSON.stringify({
-                    type: "userOffline",
-                    userId: userId,
-                    msg: `用户${userId}下线了`,
+                  type: "userOffline",
+                  userId: userId,
+                  msg: `用户${userId}下线了`,
                 })
               );
             }
             break;
           case "message":
             this.handleMessage(msg);
+            break;
+          case "ping":
+            onMap.get(userId).send(JSON.stringify({
+              type: 'pong',
+              userId: this.userId
+            }));
             break;
           default:
             console.log("未知消息类型");

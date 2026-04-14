@@ -89,7 +89,7 @@ import { ws } from '@/utils/myWebSocket.ts'
 const authStore = useAuthStore()
 const assetStore = useAssetStore()
 const userInfo = computed(() => authStore.userInfo)
-console.log(userInfo.value,'userInfo');
+// console.log(userInfo.value,'userInfo');
 
 const assetTotal = computed(() => assetStore.assetTotal)
 const assetNormal = computed(() => assetStore.assetNormal)

@@ -4,11 +4,16 @@ import { onMounted } from 'vue';
 // import './css/theme.css'
 // 引入主题切换函数
 import  useTheme  from './utils/useTheme'
+import { ws } from './utils/myWebSocket';
 const {initTheme} = useTheme()
-
-onMounted(() => {
+const {userId}=JSON.parse(sessionStorage.getItem('userInfo')||'{}')
+onMounted(async() => {
   initTheme()
+  if(userId){
+    ws.connect(userId);
+  }
 })
+
 </script>
 
 <template>

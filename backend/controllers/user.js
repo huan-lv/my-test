@@ -74,7 +74,6 @@ const addUser = async (req, res) => {
     }
     const user = await addUserData(req.db, data);
     // console.log(user,'user');
-
     if (!user) {
       return res.status(401).json({
         code: 401,

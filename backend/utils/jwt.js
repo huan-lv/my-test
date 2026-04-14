@@ -1,15 +1,30 @@
 const jwt = require("jsonwebtoken");
-const gernerateToken = (data) => {
-  return jwt.sign(data, process.env.JWT_SECRET, { expiresIn: "6h" });
+//Access Token
+const gernerateAccessToken = (data) => {
+  return jwt.sign(data, process.env.JWT_SECRET, { expiresIn: "15s" });
 };
-const verifyToken = (token) => {
+//Refresh Token
+const gernerateRefreshToken=(data)=>{
+  return jwt.sign(data, process.env.JWT_SECRET, { expiresIn: "7h" });
+}
+//
+const verifyAccessToken = (token) => {
   try {
     return jwt.verify(token, process.env.JWT_SECRET);
   } catch (err) {
-    throw new Error("token无效");
+    throw new Error("Accesstoken无效");
   }
 };
+const verifyRefreshToken=(token)=>{
+    try {
+    return jwt.verify(token, process.env.JWT_SECRET);
+  } catch (err) {
+    throw new Error("Refreshtoken无效");
+  }
+}
 module.exports = {
-  gernerateToken,
-  verifyToken,
+  gernerateAccessToken,
+  gernerateRefreshToken,
+  verifyAccessToken,
+  verifyRefreshToken
 };

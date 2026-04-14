@@ -2,14 +2,15 @@ import request from "../utils/request";
 
 export interface LoginData {
     username:string,
-    password:string
+    password:string,
+    isRemember:boolean
 }
 
 export interface LoginResponse {
     code:Number
     message:string
     data:{
-        token:string
+        AccessToken:string
         userInfo:any
         permissions:string[]
     }
@@ -32,8 +33,20 @@ export const register=(data:RegData)=>{
         method:'post',
         data:{
             ...data,
-            roleId:3,
+            roleId:1,
             status:1
         }
+    })
+}
+export const refresh=():Promise<LoginResponse>=>{
+    return request({
+        url:'/refresh/mm',
+        method:'GET'
+    })
+}
+export const deRefresh=()=>{
+    return request({
+        url:'refresh/demm',
+        method:"DELETE"
     })
 }

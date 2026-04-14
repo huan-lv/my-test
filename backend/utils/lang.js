@@ -14,7 +14,7 @@ router.get("/getLang", async (req, res) => {
   const [rows] = await req.db.execute(
     `SELECT lang_key, ${langF} as value FROM sys_lang`,
   );
-  console.log(rows, "rows");
+  // console.log(rows, "rows");
   const langValue = rows.reduce((item, value) => {
     item[value.lang_key] = value.value;
     return item;

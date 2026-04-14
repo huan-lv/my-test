@@ -81,22 +81,24 @@ export const useRouterStore = defineStore(
     function addMenu(router: Router, type: "init" | "refresh") {
       const userInfo = sessionStorage.getItem("userInfo") || "{}";
       const role = JSON.parse(userInfo)?.role;
+      // console.log(role, "role");
       if (type === "refresh") {
       // console.log(role, "role");
         if (!role) return;
       }
       //权限鉴别
       const getP: any = computed(() => {
-        if (role === 3) {
+        if (role === 1) {
           return dyRouter.slice(0, 2);
         }
         if (role === 2) {
-          return dyRouter.slice(0, 3);
+          return dyRouter.slice(0, 4);
         }
-        if (role === 1) {
+        if (role === 3) {
           return dyRouter;
         }
       });
+
       // console.log(getP.value, "getP");
       getP.value.forEach((item: any) => {
         // console.log(item,'item');
