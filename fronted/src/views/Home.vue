@@ -61,19 +61,6 @@ import { defineAsyncComponent } from 'vue'
 const AsyncHome = defineAsyncComponent(() =>
   import('@/components/AsyncHome.vue')
 )
-// import { ref } from 'vue'
-
-// const loading = ref(false)
-
-// const onPending = () => {
-//   console.log('开始加载异步组件')
-//   loading.value = true
-// }
-
-// const onResolve = () => {
-//   console.log('异步组件加载完成')
-//   loading.value = false
-// }
 </script>
 <style scoped lang="scss">
 :deep(.el-skeleton__item) {

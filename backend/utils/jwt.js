@@ -1,11 +1,11 @@
 const jwt = require("jsonwebtoken");
 //Access Token
 const gernerateAccessToken = (data) => {
-  return jwt.sign(data, process.env.JWT_SECRET, { expiresIn: "15s" });
+  return jwt.sign(data, process.env.JWT_SECRET, { expiresIn: "14s" });
 };
 //Refresh Token
 const gernerateRefreshToken=(data)=>{
-  return jwt.sign(data, process.env.JWT_SECRET, { expiresIn: "7h" });
+  return jwt.sign(data, process.env.JWT_SECRET, { expiresIn: "12h" });
 }
 //
 const verifyAccessToken = (token) => {

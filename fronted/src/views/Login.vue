@@ -1,18 +1,33 @@
 <template>
   <!-- {{$t('login.title') }} -->
   <div class="login-contain">
-    <el-form ref="ruleFormRef" style="max-width: 600px" :model="ruleForm" status-icon :rules="rules" label-width="auto"
-      class="demo-ruleForm">
+    <el-form
+      ref="ruleFormRef"
+      style="max-width: 600px"
+      :model="ruleForm"
+      status-icon
+      :rules="rules"
+      label-width="auto"
+      class="demo-ruleForm"
+    >
       <el-form-item :label="$t('login.user')" prop="username">
-        <el-input v-model="ruleForm.username" type="username" autocomplete="off" @keydown.enter.prevent="enterSub" />
+        <el-input
+          v-model="ruleForm.username"
+          type="username"
+          autocomplete="off"
+          @keydown.enter.prevent="enterSub"
+        />
       </el-form-item>
       <el-form-item :label="$t('login.password')" prop="password">
-        <el-input v-model="ruleForm.password" type="password" autocomplete="off" @keydown.enter.prevent="enterSub" />
+        <el-input
+          v-model="ruleForm.password"
+          type="password"
+          autocomplete="off"
+          @keydown.enter.prevent="enterSub"
+        />
       </el-form-item>
       <el-checkbox v-model="isRemember">remember</el-checkbox>
-      <a href="http://localhost:3000/auth/github" style="position:relative;right:-130px">Login By Github</a>
-      <!-- <button @click="isRemember=!isRemember"></button> -->
-      <!-- 提交 -->
+      <button @click="openGithubLogin" style="position:relative;left: 150px;">Login by github</button>
       <el-form-item>
         <el-button type="primary" @click="throttleBtn" id="Btn">
           {{ $t("common.login") }}
@@ -20,12 +35,16 @@
         <el-button @click="throttleRest">{{ $t("common.reset") }}</el-button>
       </el-form-item>
     </el-form>
-
   </div>
   <!-- 语言切换 -->
   <div style="position: absolute; top: 10px; left: 20px; z-index: 999">
     <el-select v-model="value" placeholder="语言" style="width: 240px">
-      <el-option v-for="item in options" :key="item.value" :label="item.label" :value="item.value" />
+      <el-option
+        v-for="item in options"
+        :key="item.value"
+        :label="item.label"
+        :value="item.value"
+      />
     </el-select>
   </div>
   <!-- 主题切换 -->
@@ -71,15 +90,12 @@ const enterSub = () => {
   throttleBtn();
 };
 //remember
-const isRemember = ref(false)
-// watch(isRemember, () => {
-//   console.log(isRemember.value)
-// }, { immediate: true })
+const isRemember = ref(false);
 
 const ruleForm = reactive({
   username: "",
   password: "123456",
-  isRemember: isRemember
+  isRemember: isRemember,
 });
 //验证
 const rules = reactive<FormRules<typeof ruleForm>>({
@@ -91,7 +107,7 @@ const updateInfo = () => {
   ws.connect(authStore.userInfo.userId);
   sessionStorage.setItem("userInfo", JSON.stringify(authStore.userInfo));
   routerStore.addMenu(router, "init");
-}
+};
 //登录
 const conLogin = async () => {
   const isToLogin = await authStore.login(ruleForm);
@@ -136,8 +152,6 @@ function throttle(fn: Function, time: number) {
 }
 //登录
 const throttleBtn = throttle(function (this: unknown) {
-  // console.log(this,'this1');
-
   submitForm(ruleFormRef.value);
 }, 2000);
 //重置
@@ -176,13 +190,49 @@ const options = ref([
   { value: "jp", label: "日本語" },
   { value: "ko", label: "한국어" },
 ]);
-onMounted(async()=>{
-  const res=await authStore.refresh();
-  if(res.code===201){
-    updateInfo();
-    router.push('/home');
+
+//openGithubLogin
+const openGithubLogin = () => {
+  const width = 500,
+    height = 600;
+  const left = window.screenX + (window.outerWidth - width) / 2;
+  const top = window.screenY + (window.outerHeight - height) / 2;
+  // 关键：window.open 第三个参数控制弹窗尺寸
+  window.open(
+    "http://localhost:3000/auth/github",
+    "github-oauth", // window.name，后端靠这个识别弹窗
+    `width=${width},height=${height},left=${left},top=${top}`,
+  );
+};
+window.addEventListener("message", (event) => {
+  console.log(event, "event");
+  //校验来源
+  if (event.origin !== "http://localhost:3000") {
+    return;
   }
-})
+  // 校验数据格式
+  if (event.data?.type === "OAUTH_SUCCESS") {
+    console.log("登录成功:", event.data.user);
+    // 更新全局用户状态，或刷新页面
+    window.location.reload();
+  }
+  if (event.data?.type === "OAUTH_ERROR") {
+    console.error("登录失败:", event.data.error);
+    alert("GitHub 登录失败");
+  }
+});
+onMounted(async () => {
+  try {
+    const res = await authStore.refresh();
+    // console.log(res, "res");
+    if (res && res.code === 201) {
+      updateInfo();
+      router.push("/home");
+    }
+  } catch (err) {
+    // console.log(err, "error");
+  }
+});
 </script>
 
 <style scoped lang="scss">

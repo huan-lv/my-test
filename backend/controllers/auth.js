@@ -12,7 +12,6 @@ const login = async (req, res) => {
     // await hashPwd(password)
     //查找用户
     const user = await searchUserByName(req.db, username);
-    // console.log(user, "user");
     if (!user) {
       return res.status(401).json({
         message: "用户不存在",
@@ -35,22 +34,21 @@ const login = async (req, res) => {
     }
     //得到该用户的权限名
     const permissions = await getUserPermission(req.db, user.role_id);
-    // console.log(permissions, "permissions");
     //生成token
     const AccessToken = gernerateAccessToken({
       userId: user.id,
     });
-    // console.log(isRemember, "isRemember");
+    const RefreshToken = gernerateRefreshToken({
+      userId: user.id,
+    })
+    //session
+    req.session.refreshToken = RefreshToken;
+    req.session.userId = user.id;
     //re
     if (isRemember) {
-      const RefreshToken = gernerateRefreshToken({
-        userId: user.id,
-      })
-      //session
-      req.session.refreshToken = RefreshToken;
-      req.session.userId = user.id;
-      req.session.cookie.maxAge = 7 * 60 * 60 * 1000;//7h
-      // console.log('生成了refreshToken')
+      req.session.cookie.maxAge = 7 * 24 * 60 * 60 * 1000;//7h
+    } else {
+      req.session.cookie.maxAge = 2 * 60 * 60 * 1000;
     }
     //用户信息
     const userInfo = {
@@ -95,21 +93,15 @@ const register = async (req, res) => {
 const OAuthLogin = async (req, res) => {
   try {
     let { username, password, roleId, status } = req.body;
-    // console.log(username, 'username')
-    const user = await searchUserByName(req.db, username);
-    console.log(user, 'user')
+    let user = await searchUserByName(req.db, username);
     if (!user) {
       password = await hashPwd(password);
       const per = await regUser(req.db, [username, password, roleId, status]);
-      // return res.status(200).json({
-      //   code: 200,
-      //   message: "注册成功",
-      // });
+      user = per;
     }
     //登录
     //权限
     const permissions = await getUserPermission(req.db, user.role_id);
-    // console.log(permissions, "permissions");
     //生成token
     const AccessToken = gernerateAccessToken({
       userId: user.id,
@@ -122,7 +114,6 @@ const OAuthLogin = async (req, res) => {
     req.session.refreshToken = RefreshToken;
     req.session.userId = user.id;
     req.session.cookie.maxAge = 7 * 60 * 60 * 1000;//7h
-    // console.log('生成了refreshToken')
     //用户信息
     const userInfo = {
       userId: user.id,
@@ -130,7 +121,6 @@ const OAuthLogin = async (req, res) => {
       role: user.role_id,
     };
     res.redirect('http://localhost:5173');
-
     //返回
     return res.json({
       code: 200,

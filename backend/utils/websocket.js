@@ -1,6 +1,5 @@
 const WebSocket = require("ws");
 const onMap = new Map();
-
 class WebSocketServer {
   constructor(server) {
     this.wss = new WebSocket.Server(server);

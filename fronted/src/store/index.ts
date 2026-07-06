@@ -4,7 +4,6 @@ import {
   login as loginApi,
   register as RegApi,
   refresh as refreshApi,
-  deRefresh as deRefreshApi,
   type LoginData,
   type RegData,
 } from "../api/auth";
@@ -18,7 +17,6 @@ export const useAuthStore = defineStore(
     const permissions = ref<string[]>([]); //注册
     const register = async (RegData: RegData) => {
       const res = await RegApi(RegData);
-      console.log(res, "reg");
     };
     //登录
     const login = async (LoginData: LoginData) => {
@@ -31,7 +29,7 @@ export const useAuthStore = defineStore(
       return res;
     };
     //登出
-    const logout = async() => {
+    const logout = async () => {
       token.value = "";
       userInfo.value = null;
       permissions.value = [];
@@ -46,6 +44,7 @@ export const useAuthStore = defineStore(
     };
     const refresh = async () => {
       const res = await refreshApi();
+      if (!res) return;
       userInfo.value = res.data.userInfo;
       permissions.value = res.data.permissions;
       token.value = res.data.AccessToken;
@@ -63,6 +62,9 @@ export const useAuthStore = defineStore(
     };
   },
   {
-    persist: true,
+    persist: {
+      key: "my-test-auth", // 自定义 key
+      storage: localStorage,
+    },
   },
 );

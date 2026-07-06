@@ -58,6 +58,12 @@
         </el-icon>
         <span>{{ $t("system.title") }}</span>
       </el-menu-item>
+      <el-menu-item index="/websocket">
+        <el-icon>
+          <Setting />
+        </el-icon>
+        <span>test</span>
+      </el-menu-item>
     </el-menu>
   </el-aside>
 </template>

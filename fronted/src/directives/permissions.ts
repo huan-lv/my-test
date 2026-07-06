@@ -2,12 +2,13 @@ import type { Directive, DirectiveBinding } from "vue";
 
 //检查是否有权限
 const checkPermission = (value: string | string[]): boolean => {
-  const getP = localStorage.getItem("auth") || "[]";
+  const getP = localStorage.getItem("my-test-auth") || "[]";
+  // console.log(getP,'getP')
   const { permissions } = JSON.parse(getP);
   //遍历查看权限
   if (Array.isArray(value)) {
     //只要有一个元素不满足条件，立即返回 false；只有所有元素都满足，才返回 true
-    return value.every((item) =>permissions.includes(item));
+    return value.every((item) => permissions.includes(item));
   }
   return permissions.includes(value);
 };
@@ -22,11 +23,10 @@ export const permissionDirective: Directive = {
       throw new Error("需要写入权限");
     }
     if (!checkPermission(value)) {
-      el.style.visibility='hidden'
+      el.style.visibility = "hidden";
     }
   },
 };
-
 
 // 使用示例：
 // <button v-permission="'edit'">编辑按钮</button>

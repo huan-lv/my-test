@@ -3,7 +3,7 @@ const { verifyAccessToken } = require("../utils/jwt.js");
 const authMiddle = async (req, res, next) => {
   try {
     const token = req.header("Authorization")?.replace("Bearer ", "");
-    console.log(token,'token')
+    // console.log(token,'token')
     if (!token) {
       return res.status(402).json({
         code: 402,

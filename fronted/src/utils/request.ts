@@ -1,8 +1,7 @@
-import axios from "axios";
+import axios, { type AxiosRequestConfig } from "axios";
 import { ElMessage } from "element-plus";
 import { useAuthStore } from "../store";
 import { router } from "../router/index.ts";
-
 const request = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL,
   timeout: 60000,
@@ -10,7 +9,11 @@ const request = axios.create({
 });
 
 let isRefresh = false;
-let awaitQueue: { resolve: (value: unknown) => void; reject: (reason?: any) => void; }[] = [];
+let awaitQueue: {
+  resolve: (value: unknown) => void;
+  reject: (reason?: any) => void;
+  config: AxiosRequestConfig;
+}[] = [];
 
 // 请求拦截器
 request.interceptors.request.use(
@@ -36,21 +39,23 @@ request.interceptors.request.use(
 // 响应拦截器
 request.interceptors.response.use(
   (response) => {
-    const res=response.data;
+    const res = response.data;
     // console.log(res,'response');
-    if(res.code===200&&res?.type!=="refresh"){
+    if (res.code === 200 && res?.type !== "refresh") {
       ElMessage.success(res.message);
     }
     // 返回完整的 response 对象，保持一致性
+    // console.log(res,'res')
     return res;
   },
+  //对refresh的处理
   async (err) => {
-    // console.log(err,'err')
     const originalRequest = err.config;
     const authStore = useAuthStore();
     // 跳过 refresh 请求的错误处理
     if (originalRequest.url?.includes("/refresh/")) {
-      return Promise.reject(err);
+      console.log(2222222);
+      return Promise.reject(err.response?.data?.message);
     }
     // token 过期（401）
     //防止并发请求过多 只请求一次
@@ -58,7 +63,11 @@ request.interceptors.response.use(
       if (isRefresh) {
         // 正在刷新，加入队列
         return new Promise((resolve, reject) => {
-          awaitQueue.push({ resolve, reject });
+          // 每次存储自己的config配置
+          // console.log(originalRequest,'or')
+          // 注意：这里是直接存储的对象，而不是深拷贝的副本，那么后续的修改会改变对象本身的值
+          //这就是为什么这里打印出来config的token存在
+          awaitQueue.push({ resolve, reject, config: originalRequest });
         });
       }
       originalRequest._retry = true;
@@ -71,18 +80,21 @@ request.interceptors.response.use(
           // 刷新成功，更新原请求的 token
           originalRequest.headers.Authorization = `Bearer ${authStore.token}`;
           // 处理队列中的请求
-          awaitQueue.forEach(({ resolve }) => {
-            resolve(request(originalRequest));
+          awaitQueue.forEach(({ resolve, config }) => {
+            // console.log(config,'config')
+            config.headers!.Authorization = `Bearer ${authStore.token}`;
+            resolve(request(config));
           });
           awaitQueue = [];
           isRefresh = false;
           // 重试原请求
           return request(originalRequest);
         } else {
-          ElMessage.error(res.message);
+          ElMessage.error(res?.message);
           throw new Error("Token refresh failed");
         }
       } catch (error) {
+        console.log(1111);
         // 刷新失败
         isRefresh = false;
         awaitQueue.forEach(({ reject }) => reject(error));

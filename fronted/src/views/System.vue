@@ -8,7 +8,6 @@
         {{ isConnected ? "已连接" : "连接中..." }}
       </div>
     </div>
-
     <!-- 对话历史区域 -->
     <div class="chat-history" ref="chatHistoryRef">
       <div
@@ -120,14 +119,12 @@ const checkConnection = async () => {
 function extractCleanParagraphs(text) {
   // 分割成段落
   const paragraphs = text.split(/\n+/);
-
   return paragraphs
     .map((paragraph) => {
       // 跳过分割线、空行
       if (/^[-*_]{3,}$/.test(paragraph) || paragraph.trim() === "") {
         return null;
       }
-
       // 清理每个段落
       let cleaned = paragraph
         // 去除格式标记但保留文字
@@ -143,7 +140,6 @@ function extractCleanParagraphs(text) {
         .replace(/^#{1,6}\s+/, "")
         // 去除多余的空白
         .trim();
-
       return cleaned;
     })
     .filter(Boolean) // 过滤掉null
@@ -175,7 +171,7 @@ const sendMessage = async () => {
       message: message,
       conversationHistory: historyForApi.slice(0, -1), // 排除刚添加的用户消息
     });
-    console.log(response.message, "response");
+    // console.log(response.message, "response");
     if (response) {
       const ecxactText = extractCleanParagraphs(response.message.content);
       const rightMessage = {

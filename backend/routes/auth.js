@@ -1,15 +1,14 @@
 // 这里面写创建路由 其他逻辑写在controller里
-const { login, register,OAuthLogin } = require('../controllers/auth.js')
+const { login, register, OAuthLogin } = require('../controllers/auth.js')
 const { verifyRefreshToken } = require('../utils/jwt.js')
 const express = require("express");
 const router = express.Router();
-const axios=require("axios")
+const axios = require("axios")
 //登录接口 这里只是进行简单的验证
 router.post(
   '/login',
   (req, res, next) => {
     const { username, password } = req.body;
-    // console.log(password,'');
     const errors = [];
     //验证密码 长度不少于6位
     if (password) {
@@ -54,9 +53,8 @@ router.get('/github', (req, res, next) => {
   const redirectUrl = `${GITHUB_AUTH_URL}?client_id=${GITHUB_CLIENT_ID}&redirect_uri=http://localhost:3000/auth/github/callback&state=${state}`;
   res.redirect(redirectUrl);
 })
-router.get('/github/callback', async (req, res,next) => {
+router.get('/github/callback', async (req, res, next) => {
   const { code, state } = req.query;
-  // console.log(code, state, '1111')
   if (!state || state !== req.session.oauthState) {
     return res.status(400).send("error state");
   };
@@ -65,25 +63,23 @@ router.get('/github/callback', async (req, res,next) => {
     return res.status(400), send("error code");
   }
   // 用 code 换取 access_token
-const tokenRes = await axios.post(GITHUB_TOKEN_URL, {
-  client_id: GITHUB_CLIENT_ID,
-  client_secret: GITHUB_CLIENT_SECRET,
-  code: code,
-  redirect_uri: 'http://localhost:3000/auth/github/callback'
-}, {
-  headers: { Accept: 'application/json' }
-});
-  //得到accessToken
-  // console.log(tokenRes.data,'tokenRes')
-  const accessToken=tokenRes.data.access_token;
-  // 通过token得到用户信息
-  const userInfo=await axios.get(GITHUB_USER_URL,{
-    headers:{Authorization:`Bearer ${accessToken}`}
+  const tokenRes = await axios.post(GITHUB_TOKEN_URL, {
+    client_id: GITHUB_CLIENT_ID,
+    client_secret: GITHUB_CLIENT_SECRET,
+    code: code,
+    redirect_uri: 'http://localhost:3000/auth/github/callback'
+  }, {
+    headers: { Accept: 'application/json' }
   });
-  const gitUser=userInfo.data;
-  // console.log(gitUser);
+  //得到accessToken
+  const accessToken = tokenRes.data.access_token;
+  // 通过token得到用户信息
+  const userInfo = await axios.get(GITHUB_USER_URL, {
+    headers: { Authorization: `Bearer ${accessToken}` }
+  });
+  const gitUser = userInfo.data;
   //判断当前用户是否注册 
-  req.body={username:gitUser.name,password:'123456',roleId:3,status:1};
+  req.body = { username: gitUser.name, password: '123456', roleId: 3, status: 1 };
   next();
-},OAuthLogin)
+}, OAuthLogin)
 module.exports = router

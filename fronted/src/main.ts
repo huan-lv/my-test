@@ -45,6 +45,7 @@ router.beforeEach((to, _from, next) => {
   }
   // 2. 处理根路径重定向
   if (to.path === "/") {
+    console.log(1111);
     return next(s ? "/home" : "/login");
   }
 

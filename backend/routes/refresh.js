@@ -5,7 +5,7 @@ const { verifyRefreshToken, gernerateAccessToken, gernerateRefreshToken } = requ
 router.get('/mm', async (req, res) => {
     try {
         const refreshToken = req.session.refreshToken
-        console.log(req.session, "refreshToken")
+        // console.log(req.session, "refreshToken")
         if (!refreshToken) {
             return res.status(401).json({
                 type: "refresh",

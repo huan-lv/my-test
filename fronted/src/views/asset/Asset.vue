@@ -66,7 +66,7 @@
                         </el-form-item>
                         <el-form-item>
                             <el-button type="primary" @click="submitForm(ruleFormRef)">
-                                {{ $t('common.login') }}
+                                {{ $t('common.add') }}
                             </el-button>
                             <el-button @click="resetForm(ruleFormRef)">{{ $t('common.reset') }}</el-button>
                         </el-form-item>

@@ -47,17 +47,18 @@ class MyWebSocket {
     // 监听连接成功事件
     this.socket.onopen = () => {
       console.log("WebSocket连接成功");
+      this.maxTempts = 5;
       // 发送登录消息
       this.send({
         type: "login",
         userId: userId,
       });
-      this.startHeart()
+      this.startHeart();
     };
     //接收消息
     this.socket.onmessage = (event) => {
       const message = JSON.parse(event.data);
-      console.log(message, "message");
+      // console.log(message, "message");
       //接受pong
       if (message.type === "pong") {
         if (this.heartTimeout) {
@@ -73,9 +74,17 @@ class MyWebSocket {
       // 更新用户状态为在线
       updateOnline(message.userId, message);
     };
+    //error
     this.socket.onerror = (error) => {
       this.reConnect();
       console.error("WebSocket错误:", error);
+    };
+    //close
+    this.socket.close = () => {
+      this.stopHeart();
+      if (!this.handleClose) {
+        this.reConnect();
+      }
     };
   }
   //手动关闭
@@ -122,7 +131,7 @@ class MyWebSocket {
     //判断是否手动关闭
     if (this.handleClose) return;
     if (this.maxTempts <= 0) return;
-    const delay = this.maxTempts * 2;
+    const delay = Math.pow(2, 5 - this.maxTempts) * 1000; // 2s, 4s, 8s...
     this.reConnectTimer = setTimeout(() => {
       this.maxTempts--;
       if (this.userId) {
