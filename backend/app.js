@@ -15,10 +15,9 @@ app.use(
     resave: false,
     saveUninitialized: false,
     cookie: {
-      maxAge: 1000 * 60 * 60 * 24,
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      // sameSite:strict
+      sameSite:"strict"
     },
   })
 );
@@ -51,7 +50,8 @@ app.use("/asset", require("./routes/asset.js"));
 app.use("/lang", require("./utils/lang.js"));
 //双令牌
 app.use('/refresh',require('./routes/refresh.js'));
-
+//文件上传
+app.use('/upload',require('./routes/chunk.js'))
 app.get("/", (_req, res) => {
   res.send("服务器启动成功！这是根路径的响");
 });

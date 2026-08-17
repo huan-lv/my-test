@@ -47,8 +47,6 @@ const login = async (req, res) => {
     //re
     if (isRemember) {
       req.session.cookie.maxAge = 7 * 24 * 60 * 60 * 1000;//7h
-    } else {
-      req.session.cookie.maxAge = 2 * 60 * 60 * 1000;
     }
     //用户信息
     const userInfo = {
@@ -90,13 +88,13 @@ const register = async (req, res) => {
     });
   }
 };
-const OAuthLogin = async (req, res) => {
+const OAuthLogin = async (req, res,next) => {
   try {
-    let { username, password, roleId, status } = req.body;
+    let { username, password, roleId, status,auth_type} = req.body;
     let user = await searchUserByName(req.db, username);
     if (!user) {
       password = await hashPwd(password);
-      const per = await regUser(req.db, [username, password, roleId, status]);
+      const per = await regUser(req.db, [username,null, roleId, status,auth_type]);
       user = per;
     }
     //登录
@@ -120,18 +118,18 @@ const OAuthLogin = async (req, res) => {
       username: username,
       role: user.role_id,
     };
-    res.redirect('http://localhost:5173');
-    //返回
-    return res.json({
-      code: 200,
-      data: {
-        AccessToken,
-        userInfo,
-        permissions,
-      },
-      message: "登录成功",
-    });
-
+    req.user=userInfo;
+    // //返回
+    // return res.json({
+    //   code: 200,
+    //   data: {
+    //     AccessToken,
+    //     userInfo,
+    //     permissions,
+    //   },
+    //   message: "登录成功",
+    // });
+    next()
   } catch (err) {
     console.error("OAuth2.0出错", err);
     return res.status(500).json({ message: "OAuth2.0出错" });

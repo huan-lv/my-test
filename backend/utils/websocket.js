@@ -8,10 +8,10 @@ class WebSocketServer {
 
   init() {
     this.wss.on("connection", (ws) => {
-      console.log("wss连接成功");
+      // console.log("wss连接成功");
       ws.on("message", (message) => {
         const msg = JSON.parse(message.toString());
-        console.log(msg, "用户发送的消息");
+        // console.log(msg, "用户发送的消息");
         const userId = msg.userId;
         switch (msg.type) {
           case "login":
@@ -61,8 +61,9 @@ class WebSocketServer {
   handleLogin(ws, msg) {
     const userId = msg.userId;
     onMap.set(userId, ws);
+    console.log(onMap,'onMap')
     ws.userId = userId;
-    // console.log(`用户 ${userId} 登录成功`);
+    // console.log(`用户 ${userId} 登录成功`,ws);
   }
   // 处理登出消息
   handleLogout(msg) {

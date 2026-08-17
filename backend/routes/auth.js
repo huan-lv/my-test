@@ -45,7 +45,7 @@ const GITHUB_AUTH_URL = 'https://github.com/login/oauth/authorize'
 const GITHUB_TOKEN_URL = 'https://github.com/login/oauth/access_token';
 const GITHUB_USER_URL = 'https://api.github.com/user';
 router.get('/github', (req, res, next) => {
-  // 生成随机 state 并存入 session
+  // 生成随机 state 并存入 session 防csrf
   const state = Math.random().toString(36).substring(7);
   req.session.oauthState = state;
   //跳转到github授权后回调到callBack
@@ -53,6 +53,7 @@ router.get('/github', (req, res, next) => {
   const redirectUrl = `${GITHUB_AUTH_URL}?client_id=${GITHUB_CLIENT_ID}&redirect_uri=http://localhost:3000/auth/github/callback&state=${state}`;
   res.redirect(redirectUrl);
 })
+//
 router.get('/github/callback', async (req, res, next) => {
   const { code, state } = req.query;
   if (!state || state !== req.session.oauthState) {
@@ -77,9 +78,36 @@ router.get('/github/callback', async (req, res, next) => {
   const userInfo = await axios.get(GITHUB_USER_URL, {
     headers: { Authorization: `Bearer ${accessToken}` }
   });
+  // console.log(userInfo, 'oauth-userInfo')
   const gitUser = userInfo.data;
   //判断当前用户是否注册 
-  req.body = { username: gitUser.name, password: '123456', roleId: 3, status: 1 };
+  req.body = { username: gitUser.name, roleId: 3, status: 1, auth_type: "github" };
   next();
-}, OAuthLogin)
+}, OAuthLogin, (req, res) => {
+  // 5. 关键改动：OAuthLogin 已把 Cookie 种好，现在返回弹窗关闭页
+  const user = req.user || {}; // 假设 OAuthLogin 把用户信息挂到 req.user
+  res.send(`
+    <!DOCTYPE html>
+    <html>
+    <body>
+      <script>
+        (function() {
+          const payload = { 
+            type: 'OAUTH_SUCCESS', 
+            user: ${JSON.stringify({ id: user.id, username: user.username, role: user.role_id })}
+          };
+          // 如果有 opener（弹窗模式），通知父窗口
+          if (window.opener) {
+            window.opener.postMessage(payload, '*');
+            window.close();
+          } else {
+            // 兼容直接访问：跳回首页
+            window.location.href = '/';
+          }
+        })();
+      </script>
+    </body>
+    </html>
+  `);
+})
 module.exports = router
