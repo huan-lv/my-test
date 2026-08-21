@@ -1,14 +1,17 @@
+import { PERMISSION } from "@/constants/permissions";
 import { defineStore } from "pinia";
 import { useAuthStore } from "@/store/index.ts";
-import type { Router } from "vue-router";
+// import type { Router } from "vue-router";
+import type { Router, RouteRecordRaw } from "vue-router";
+
 // 修正路由类型定义（兼容嵌套子路由、组件类型）
 interface RouterType {
   name: string; // 修正：TS中String是构造函数，小写string才是基础类型
   path: string;
   component: any; // 存储组件路径（非直接存储组件，便于持久化）
-  redirect: string;
+  redirect?: string;
   meta: {
-    roles: Array<string>;
+    permissions: string[];
     title: string; // 修正：补充标题默认值，避免空字符串
     requiresAuth?: boolean;
   };
@@ -19,13 +22,13 @@ export const useRouterStore = defineStore(
   "RouterStore",
   () => {
     // 初始化动态路由配置
-    const dyRouter = [
+    const dyRouter: RouterType[] = [
       {
         path: "home",
         name: "home",
         component: () => import("../views/Home.vue"),
         meta: {
-          roles: ["view_home"],
+          permissions: [PERMISSION.DASHBOARD_READ],
           title: "主页",
           requiresAuth: true,
         },
@@ -35,90 +38,92 @@ export const useRouterStore = defineStore(
         name: "assets",
         component: () => import("../views/asset/Asset.vue"),
         meta: {
-          roles: ["view_assets"],
-          title: "资产列表", // 补充标题
+          permissions: [PERMISSION.ASSET_READ],
+          title: "资产列表",
           requiresAuth: true,
         },
-        // children: [],
       },
       {
-        path: "category",
-        name: "category",
+        path: "upload",
+        name: "upload",
         component: () => import("../views/asset/AssetLog.vue"),
         meta: {
-          roles: ["view_category"],
-          title: "资产分类",
+          permissions: [PERMISSION.FILE_UPLOAD],
+          title: "文件上传",
           requiresAuth: true,
         },
-        // 无子路由时可省略children
       },
       {
         path: "user",
         name: "user",
         component: () => import("../views/user/User.vue"),
         meta: {
-          roles: ["view_user"],
+          permissions: [PERMISSION.USER_READ],
           title: "用户管理",
           requiresAuth: true,
         },
-        // children: [],
-        // 无子路由时省略children，TS不会报错（因为children是可选属性）
       },
       {
-        path: "level",
-        name: "levels",
-        component: () => import("../views/user/UserLevel.vue"),
-        meta: {
-          roles: ["view_levels"],
-          title: "会员等级",
-          requiresAuth: true,
-        },
-      },
-      {
-        path: "system",
-        name: "system",
+        path: "assistant",
+        name: "aiAssistant",
         component: () => import("../views/System.vue"),
         meta: {
-          roles: ["view_system"],
-          title: "系统管理",
+          permissions: [PERMISSION.AI_CHAT],
+          title: "AI 助手",
           requiresAuth: true,
         },
       },
-    ] as RouterType[];
-    const filtered: RouterType[] = [];
+    ];
+    const addedRouteNames = new Set<string>();
     //得到动态路由
-    const getRouter: any = (
-      dyRouter: RouterType[],
-      permissions: Array<string>,
-    ) => {
-      for (const route of dyRouter) {
-        const tempRoute = { ...route };
-        if (tempRoute?.meta.roles) {
-          const hasPermission = permissions.some((role) =>
-            tempRoute?.meta.roles.includes(role),
+    const getRouter = (
+      routes: RouterType[],
+      hasPermissions: string[],
+    ): RouterType[] => {
+      // 直接返回过滤后的路由
+      return routes.reduce<RouterType[]>((result, route) => {
+        const needPermissions = route.meta.permissions;
+        //是否有这个权限
+        const hasPermission = needPermissions.length === 0 || needPermissions.some((permission) => hasPermissions.includes(permission));
+        //否
+        if (!hasPermission) {
+          return result;
+        }
+        //是则加入
+        const nextRoute: RouterType = { ...route };
+        //递归看children
+        if (route.children) {
+          nextRoute.children = getRouter(
+            route.children,
+            hasPermissions,
           );
-          if (!hasPermission) {
-            continue;
-          }
         }
-        if (tempRoute.children) {
-          tempRoute.children = getRouter(tempRoute.children, permissions);
-        }
-        filtered.push(tempRoute);
-      }
-      return filtered;
+
+        result.push(nextRoute);
+        return result;
+      }, []);
     };
     //动态添加路由
-    function addMenu(router: Router, type: "init" | "refresh") {
+    function addMenu(router: Router, _type: "init" | "refresh") {
       const authStore = useAuthStore();
-      const { permissions } = authStore;
-      if (type === "refresh") {
-        // console.log("刷新");
-      }
-      //添加
-      const filterRouter = getRouter(dyRouter, permissions);
-      filterRouter.forEach((route:any) => {
-        router.addRoute("main", route);
+      //重置
+      addedRouteNames.forEach((name) => {
+        if (router.hasRoute(name)) {
+          router.removeRoute(name);
+        }
+      });
+      addedRouteNames.clear();
+
+      const filteredRoutes = getRouter(
+        dyRouter,
+        authStore.permissions,
+      );
+
+      filteredRoutes.forEach((route) => {
+        if (!router.hasRoute(route.name)) {
+          router.addRoute("main", route as RouteRecordRaw);
+          addedRouteNames.add(route.name);
+        }
       });
     }
     return {

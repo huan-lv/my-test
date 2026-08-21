@@ -7,7 +7,7 @@ export interface LoginData {
 }
 
 export interface LoginResponse {
-    code:Number
+    code:number
     message:string
     data:{
         AccessToken:string
@@ -19,6 +19,13 @@ export interface RegData {
     username:string,
     password:string,
 }
+export interface RegResponse {
+  code: number;
+  message: string;
+  data: {
+    id: number;
+  };
+}
 // Promise<LoginResponse>匹配「异步请求的返回类型 因为request请求最后返回的一个promise对象
 export const login=(data:LoginData):Promise<LoginResponse>=>{
     return request({
@@ -27,15 +34,11 @@ export const login=(data:LoginData):Promise<LoginResponse>=>{
         data
     })
 }
-export const register=(data:RegData)=>{
+export const register=(data:RegData):Promise<RegResponse>=>{
     return request({
         url:'/auth/register',
         method:'post',
-        data:{
-            ...data,
-            roleId:1,
-            status:1
-        }
+        data
     })
 }
 export const refresh=():Promise<LoginResponse>=>{
@@ -46,7 +49,7 @@ export const refresh=():Promise<LoginResponse>=>{
 }
 export const deRefresh=()=>{
     return request({
-        url:'refresh/demm',
+        url:'/refresh/demm',
         method:"DELETE"
     })
 }

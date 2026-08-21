@@ -1,6 +1,6 @@
 import { defineStore } from "pinia";
 import { ref, reactive, computed } from "vue";
-import { getAssetInfo, addAsset, editAsset, deleteAsset } from "../api/asset";
+import { getAssetList, addAsset, editAsset, deleteAsset, getAssetInfo } from "../api/asset";
 import { ElMessage, ElMessageBox } from "element-plus";
 import type { FormInstance, FormRules } from "element-plus";
 
@@ -11,7 +11,7 @@ export const useAssetStore = defineStore("asset", () => {
   const tableData = ref<any[]>([]);
   // 加载状态
   const loading = ref(true);
-  // 抽屉可见性
+  // 抽屉可见性（模态框）
   const drawerVisible = ref(false);
   // 新增/编辑类型
   const types = ref("");
@@ -20,23 +20,20 @@ export const useAssetStore = defineStore("asset", () => {
 
   // 分页信息
   const pageInfo = reactive({
-    currentPage: 1,
+    page: 1,
     pageSize: 10,
     total: 0,
   });
-
-  // 计算当前页数量
-  const nowPages = computed(() => pageInfo.currentPage * pageInfo.pageSize);
-
+  const keyword = ref("")
   // 资产总数（用于仪表盘显示）
   const assetTotal = computed(() => totalData.value.length);
   // 正常资产数量
   const assetNormal = computed(() =>
-    totalData.value.filter((item) =>item.status === '1').length
+    totalData.value.filter((item) => item.status === '1').length
   );
   // 维修中资产数量
   const assetRepairing = computed(() =>
-    totalData.value.filter((item) => item.status ==='2').length
+    totalData.value.filter((item) => item.status === '2').length
   );
   // 已报废资产数量
   const assetScraped = computed(() =>
@@ -50,7 +47,6 @@ export const useAssetStore = defineStore("asset", () => {
     status: "",
     description: "",
     value: "",
-    userId: "",
   };
 
   // 表单数据
@@ -82,45 +78,53 @@ export const useAssetStore = defineStore("asset", () => {
     ],
     value: [{ validator: validateV, trigger: "blur" }],
   });
-
-  // 安全地从 sessionStorage 获取用户信息
-  function getUserInfo() {
+  //首屏资产的展示数据
+  async function getBannerAssetData() {
     try {
-      const userInfoStr: any = sessionStorage.getItem("userInfo");
-      const userInfo = JSON.parse(userInfoStr);
-      return userInfo;
+      const res: any = await getAssetInfo();
+      console.log(res)
+      if (res.code !== 200) {
+        throw new Error(res.message || "获取资产概览失败");
+      }
+
+      totalData.value = res.data.asset || [];
     } catch (error) {
-      console.error("解析用户信息失败:", error);
-      return null;
+      totalData.value = [];
     }
   }
-
+  // 资产发生新增、编辑、删除后，同时刷新列表页和首屏概览
+  async function refreshAssetData() {
+    // 并行调用
+    await Promise.all([
+      getAssetData(),
+      getBannerAssetData(),
+    ]);
+  }
   // 获取资产数据
   async function getAssetData() {
-    const userInfo = getUserInfo();
-    if (!userInfo){ loading.value = false; return};
     loading.value = true;
     try {
-      // console.log(typeof userInfo.userId)
-      const res = await getAssetInfo(userInfo.userId);
-      if (!res || !res.data) {
-        ElMessage.error("获取数据失败");
-        return;
+      //得到资产信息(根据role后端自行判断)
+      const res: any = await getAssetList({ page: pageInfo.page, pageSize: pageInfo.pageSize, keyword: keyword.value });
+      console.log(res, 'res')
+      if (res.code !== 200) {
+        throw new Error(res.message || "获取资产失败");
       }
-      totalData.value = res.data.asset || [];
-      // 计算当前页的起始索引
-      const startPage = (pageInfo.currentPage - 1) * pageInfo.pageSize;
-      tableData.value = totalData.value.slice(startPage, nowPages.value);
-      pageInfo.total = totalData.value.length;
+      tableData.value = res.data.list || [];
+      pageInfo.total = Number(res.data.pagination?.total || 0);
     } catch (error: any) {
       tableData.value = [];
+      pageInfo.total = 0;
     } finally {
-      setTimeout(() => {
-        loading.value = false;
-      }, 1000);
+      loading.value = false;
     }
   }
-
+  //搜索
+  async function searchAsset(newKeyword: string) {
+    keyword.value = newKeyword;
+    pageInfo.page = 1;
+    await getAssetData();
+  }
   // add接口调用
   async function conAdd(data: any) {
     await addAsset(data);
@@ -129,11 +133,9 @@ export const useAssetStore = defineStore("asset", () => {
 
   // edit接口调用
   async function conEdit(data: any) {
-    const userInfo = getUserInfo();
     const { name, category, status, description, value, id } = data;
-    await editAsset(id, { name, category, status, description, value, userId: userInfo?.userId });
+    await editAsset(id, { name, category, status, description, value });
     drawerVisible.value = false;
-    await getAssetData();
   }
 
   // 提交表单
@@ -146,15 +148,14 @@ export const useAssetStore = defineStore("asset", () => {
         } else {
           await conEdit(ruleForm.value);
         }
-        getAssetData();
+        await refreshAssetData()
       }
     });
   }
 
   // 重置表单数据的函数
   function resetFormData() {
-    const userInfo = getUserInfo();
-    ruleForm.value = { ...defaultFormData, userId: userInfo?.userId };
+    ruleForm.value = { ...defaultFormData };
     if (ruleFormRef.value) {
       ruleFormRef.value.clearValidate?.();
     }
@@ -194,9 +195,17 @@ export const useAssetStore = defineStore("asset", () => {
       type: "warning",
     })
       .then(async () => {
+        // 删除前先记录：当前页是否只剩最后一条
+        const isLastItemOnCurrentPage = tableData.value.length === 1;
+
         await deleteAsset(e.id);
         drawerVisible.value = false;
-        getAssetData();
+
+        // 非第一页删除最后一条后，当前页会变成空页，自动回到上一页
+        if (isLastItemOnCurrentPage && pageInfo.page > 1) {
+          pageInfo.page -= 1;
+        }
+        await refreshAssetData()
       })
       .catch((err) => {
         console.log(err);
@@ -204,13 +213,10 @@ export const useAssetStore = defineStore("asset", () => {
   }
 
   // 分页变化
-  function handlePageChange(currentPage: number) {
-    pageInfo.currentPage = currentPage;
-    getAssetData();
+  async function handlePageChange(page: number) {
+    pageInfo.page = page;
+    await getAssetData();
   }
-
-
-
   return {
     assetNormal,
     assetRepairing,
@@ -235,7 +241,8 @@ export const useAssetStore = defineStore("asset", () => {
     resetData,
     handleDelete,
     handlePageChange,
+    searchAsset,
+    getBannerAssetData,
+    refreshAssetData
   };
-},{
-
 });

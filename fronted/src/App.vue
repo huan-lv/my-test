@@ -5,12 +5,16 @@ import { onMounted } from 'vue';
 // 引入主题切换函数
 import  useTheme  from './utils/useTheme'
 import { ws } from './utils/myWebSocket';
+import { useAuthStore } from './store';
+const authStore=useAuthStore()
 const {initTheme} = useTheme()
-const {userId}=JSON.parse(sessionStorage.getItem('userInfo')||'{}')
 onMounted(async() => {
   initTheme()
-  if(userId){
-    ws.connect(userId);
+  const userId=authStore.userInfo?.userId;
+  const token=authStore.token;
+
+  if(userId&&token){
+    ws.connect(String(userId),token);
   }
 })
 

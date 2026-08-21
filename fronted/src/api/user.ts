@@ -4,7 +4,7 @@ export interface UserId {
 }
 export interface UserData{
     username:string,
-    password:string,
+    password?:string,
     status:number,
     role_id:number
 }

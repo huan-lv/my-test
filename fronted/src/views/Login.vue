@@ -1,33 +1,16 @@
 <template>
   <!-- {{$t('login.title') }} -->
   <div class="login-contain">
-    <el-form
-      ref="ruleFormRef"
-      style="max-width: 600px"
-      :model="ruleForm"
-      status-icon
-      :rules="rules"
-      label-width="auto"
-      class="demo-ruleForm"
-    >
+    <el-form ref="ruleFormRef" style="max-width: 600px" :model="ruleForm" status-icon :rules="rules" label-width="auto"
+      class="demo-ruleForm">
       <el-form-item :label="$t('login.user')" prop="username">
-        <el-input
-          v-model="ruleForm.username"
-          type="username"
-          autocomplete="off"
-          @keydown.enter.prevent="enterSub"
-        />
+        <el-input v-model="ruleForm.username" type="username" autocomplete="off" @keydown.enter.prevent="enterSub" />
       </el-form-item>
       <el-form-item :label="$t('login.password')" prop="password">
-        <el-input
-          v-model="ruleForm.password"
-          type="password"
-          autocomplete="off"
-          @keydown.enter.prevent="enterSub"
-        />
+        <el-input v-model="ruleForm.password" type="password" autocomplete="off" @keydown.enter.prevent="enterSub" />
       </el-form-item>
       <el-checkbox v-model="isRemember">remember</el-checkbox>
-      <button @click="openGithubLogin" style="position:relative;left: 150px;">Login by github</button>
+      <button type="button" @click="openGithubLogin" style="position:relative;left: 150px;">Login by github</button>
       <el-form-item>
         <el-button type="primary" @click="throttleBtn" id="Btn">
           {{ $t("common.login") }}
@@ -39,12 +22,7 @@
   <!-- 语言切换 -->
   <div style="position: absolute; top: 10px; left: 20px; z-index: 999">
     <el-select v-model="value" placeholder="语言" style="width: 240px">
-      <el-option
-        v-for="item in options"
-        :key="item.value"
-        :label="item.label"
-        :value="item.value"
-      />
+      <el-option v-for="item in options" :key="item.value" :label="item.label" :value="item.value" />
     </el-select>
   </div>
   <!-- 主题切换 -->
@@ -55,16 +33,19 @@
 
 <script lang="ts" setup>
 import { onMounted, reactive, ref, watch } from "vue";
-import type { FormInstance, FormRules } from "element-plus";
+import { type FormInstance, type FormRules, ElMessage } from "element-plus";
 import { useAuthStore } from "../store";
 import { useRouterStore } from "../store/router";
-import { useRouter } from "vue-router";
+import { useRouter, useRoute } from "vue-router";
 import { ws } from "../utils/myWebSocket";
 import ThemeSwitcher from "../components/ThemeSwitcher.vue";
 import { getLang } from "@/api/lang.ts";
 import { useI18n } from "vue-i18n";
 const { locale, setLocaleMessage } = useI18n();
+//控制路由 进行跳转的
 const router = useRouter();
+//当前页面路由的信息
+const route = useRoute();
 // 这个得到Ref对象，值就是整个表单 在dom挂载后才有值
 const ruleFormRef = ref<FormInstance>();
 const authStore = useAuthStore();
@@ -95,7 +76,6 @@ const isRemember = ref(false);
 const ruleForm = reactive({
   username: "",
   password: "123456",
-  isRemember: isRemember,
 });
 //验证
 const rules = reactive<FormRules<typeof ruleForm>>({
@@ -104,20 +84,45 @@ const rules = reactive<FormRules<typeof ruleForm>>({
 });
 //
 const updateInfo = () => {
-  ws.connect(authStore.userInfo.userId);
-  sessionStorage.setItem("userInfo", JSON.stringify(authStore.userInfo));
+  if (authStore.userInfo && authStore.token) {
+    ws.connect(String(authStore.userInfo.userId), authStore.token);
+  }
+  //动态路由
   routerStore.addMenu(router, "init");
+};
+//
+const getErrorMessage = (error: unknown) => {
+  if (typeof error === "string") {
+    return error;
+  }
+
+  if (error instanceof Error && error.message) {
+    return error.message;
+  }
+
+  return "登录失败，请稍后重试";
 };
 //登录
 const conLogin = async () => {
-  const isToLogin = await authStore.login(ruleForm);
-  // console.log(isToLogin,'isToLogin');
-  if (isToLogin.code === 200) {
+  try {
+    const loginRes = await authStore.login({
+      ...ruleForm,
+      isRemember: isRemember.value
+    });
+    if (loginRes.code !== 200) {
+      throw new Error(loginRes.message || "登录失败");
+    }
+    //此处得到当前页面要跳转的地址
+    //route.query会得到页面？后携带的参数
+    //route.params（路径参数）得到"/asset/12" 中的 { id: "12" }
+    const redirect = route.query.redirect;
     updateInfo();
-    setTimeout(() => {
-      router.push("/home");
-    }, 1500);
+    //.startWith("/")确保当前对象是由/开头 是则返回true 
+    router.replace((typeof redirect === "string" && redirect.startsWith("/") ? redirect : "/home"))
+  } catch (err) {
+    ElMessage.error(getErrorMessage(err))
   }
+
 };
 
 //表单提交
@@ -225,9 +230,9 @@ onMounted(async () => {
   try {
     const res = await authStore.refresh();
     // console.log(res, "res");
-    if (res && res.code === 201) {
+    if (res && res.code === 200) {
       updateInfo();
-      router.push("/home");
+      router.replace("/home");
     }
   } catch (err) {
     // console.log(err, "error");

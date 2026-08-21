@@ -5,6 +5,7 @@ class MyWebSocket {
   socket: WebSocket | null;
   userId: string | null;
   onMessageCallback: Function | null;
+  token: string | null
   //
   onmessage: ((event: MessageEvent) => void) | undefined;
   // 发送消息方法
@@ -33,19 +34,24 @@ class MyWebSocket {
 
     this.maxTempts = 5;
     this.reConnectTimer = null;
+    //
+    this.token = null;
   }
   // 连接WebSocket
-  connect(userId: string) {
+  connect(userId: string, token: string) {
     this.userId = userId;
-    // console.log(userId,'userId');
+    this.token = token;
+    this.handleClose = false;
     // 连接WebSocket
-    this.socket = new WebSocket(`${import.meta.env.VITE_WS_URL}`);
+    const socket = new WebSocket(`${import.meta.env.VITE_WS_URL}?token=${encodeURIComponent(token)}`);
+    this.socket = socket
     if (!this.socket) {
       console.error("WebSocket连接失败");
       return;
     }
+    //后续监听绑定在局部socket上
     // 监听连接成功事件
-    this.socket.onopen = () => {
+    socket.onopen = () => {
       console.log("WebSocket连接成功");
       this.maxTempts = 5;
       // 发送登录消息
@@ -56,7 +62,7 @@ class MyWebSocket {
       this.startHeart();
     };
     //接收消息
-    this.socket.onmessage = (event) => {
+    socket.onmessage = (event) => {
       const message = JSON.parse(event.data);
       // console.log(message, "message");
       //接受pong
@@ -75,26 +81,36 @@ class MyWebSocket {
       updateOnline(message.userId, message);
     };
     //error
-    this.socket.onerror = (error) => {
-      this.reConnect();
+    socket.onerror = (error) => {
       console.error("WebSocket错误:", error);
+      socket.close();
     };
     //close
-    this.socket.close = () => {
+    socket.onclose = () => {
+      // 防止“旧连接晚一步触发 close 事件”时，把已经建立好的新连接误清空
+      if (this.socket !== socket) {
+        return
+      }
+      this.socket = null;
       this.stopHeart();
       if (!this.handleClose) {
-        this.reConnect();
+        this.reConnect()
       }
-    };
+    }
   }
   //手动关闭
   close() {
     this.handleClose = true;
     this.stopHeart(); // 停止心跳
-    if (this.reConnectTimer) clearTimeout(this.reConnectTimer); // 清除重连定时器
-    if (this.socket) {
-      this.socket.close();
-      this.socket = null;
+    if (this.reConnectTimer) {
+      clearTimeout(this.reConnectTimer);
+      this.reConnectTimer = null;
+    } // 清除重连定时器
+    const socket = this.socket;
+    this.socket = null;
+
+    if (socket) {
+      socket.close(1000, "用户主动退出");
     }
   }
   // 心跳机制
@@ -108,7 +124,9 @@ class MyWebSocket {
         });
         //超时检测
         this.heartTimeout = setTimeout(() => {
-          this.reConnect();
+          if (this.socket && this.socket.readyState === WebSocket.OPEN) {
+            this.socket.close(4000, "心跳超时");
+          }
         }, 10000);
       }
     }, 30000);
@@ -126,16 +144,21 @@ class MyWebSocket {
   }
   //断线重连
   reConnect() {
+    this.reConnectTimer = null;
     //暂停心跳
     this.stopHeart();
     //判断是否手动关闭
     if (this.handleClose) return;
     if (this.maxTempts <= 0) return;
-    const delay = Math.pow(2, 5 - this.maxTempts) * 1000; // 2s, 4s, 8s...
+    if (this.reConnectTimer) return;
+    if (!this.userId || !this.token) return;
+    const delay = Math.pow(2, 5 - this.maxTempts) * 1000; // 1s，2s, 4s, 8s...
     this.reConnectTimer = setTimeout(() => {
+      this.reConnectTimer = null;
       this.maxTempts--;
-      if (this.userId) {
-        this.connect(this.userId);
+
+      if (this.userId && this.token) {
+        this.connect(this.userId, this.token);
       }
     }, delay);
   }

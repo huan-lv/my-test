@@ -74,7 +74,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed } from 'vue'
 import { use } from 'echarts/core'
 import { CanvasRenderer } from 'echarts/renderers'
 import { PieChart, BarChart, LineChart } from 'echarts/charts'
@@ -562,7 +562,7 @@ function getTrendData() {
 }
 
 function refreshCharts() {
-    assetStore.getAssetData()
+    assetStore.getBannerAssetData()
 }
 
 function handleTimeRangeChange() {
@@ -570,9 +570,6 @@ function handleTimeRangeChange() {
     getTrendData()
 }
 
-onMounted(() => {
-    assetStore.getAssetData()
-})
 </script>
 
 <style scoped lang="scss">

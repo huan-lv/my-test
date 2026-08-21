@@ -26,31 +26,36 @@ const pinia = createPinia();
 pinia.use(piniaPluginPersistedstate);
 app.use(pinia);
 //
-const AuthRouter = useAuthStore();
-const RouterStore = useRouterStore();
+const authStore = useAuthStore();
+const routerStore = useRouterStore();
 //
-RouterStore.addMenu(router, "refresh");
-//
-app.use(router);
-app.use(ElementPlus);
-const s = sessionStorage.getItem("token");
+routerStore.addMenu(router, "refresh");
 // 路由守卫
-router.beforeEach((to, _from, next) => {
+router.beforeEach((to) => {
+  // to代表用户想要跳转地址 这里把它记住然后登录完成后跳转到对应想要的地址
+  // 未登录：送去登录页，并记住原目标地址
   // 1. 定义绝对公开路由（无论有无token都可访问）
   const publicRoutes = ["/login", "/register"];
-  // console.log(to.path,'1');
+  if (to.path === "/") return authStore.token ? "/home" : "/login";
   if (publicRoutes.includes(to.path)) {
-    AuthRouter.logout();
-    return next(); // 无条件放行
+    return true; // 无条件放行
   }
-  // 2. 处理根路径重定向
-  if (to.path === "/") {
-    console.log(1111);
-    return next(s ? "/home" : "/login");
+ // 当前项目中，除公开页外，其余页面都要求登录。
+  // 即使 /asset 尚未被动态注册、暂时匹配为 NotFound，
+  // 未登录用户也统一跳到登录页。
+  if (!authStore.token) {
+    return {
+      path: "/login",
+      query: {
+        redirect: to.fullPath,
+      },
+    };
   }
 
-  next();
+  return true;
 });
+app.use(router);
+app.use(ElementPlus);
 //v-permissions全局注册
 app.directive("permission", permissionDirective);
 //i18n

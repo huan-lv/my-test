@@ -8,14 +8,6 @@ const routes: RouteRecordRaw[] = [
     path: "/",
     name: "main",
     component: () => import("../views/Main.vue"),
-    redirect: "/login", // 根路径直接跳登录页
-    children: [
-      {
-        path: "/websocket",
-        name: "websocket",
-        component: () => import("../views/Websocket.vue"),
-      },
-    ],
     meta: {
       title: "首页",
       requiresAuth: false, // 是否需要登录（false=无需登录）

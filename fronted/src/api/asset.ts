@@ -2,23 +2,31 @@ import request from "../utils/request";
 export interface AssetId {
   id: number;  // 改为资产ID
 }
-export interface  AssetUserId{
-  userId:Number
-}
 export interface AssetData{
     name:string
     category:string
-    status:Number
+    status:string | number
     description:string
-    value:Number
-    userId:Number
+    value:string | number
 }
-export const getAssetInfo = (id:AssetUserId) => {
+export interface AssetListData {
+  page:number,
+  pageSize:number,
+  keyword?:string
+}
+export const getAssetInfo = () => {
   return request({
-    url: `/asset/info/${id}`,
+    url: `/asset/info`,
     method: "get",
   });
 };
+export const getAssetList=(data:AssetListData)=>{
+  return request({
+    url:`/asset/list`,
+    method:"get",
+    params:data,
+  })
+}
 export const addAsset=(data:AssetData)=>{
   return request({
     url:`/asset/add`,

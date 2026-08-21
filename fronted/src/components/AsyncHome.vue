@@ -117,7 +117,7 @@ const handleMessage = (messages: any) => {
 
 onMounted(() => {
   ws.onMessageCallback = handleMessage;
-  assetStore.getAssetData()
+  assetStore.getBannerAssetData()
 })
 </script>
 <style scoped lang="scss">

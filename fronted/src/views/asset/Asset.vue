@@ -1,8 +1,8 @@
 <template>
     <div v-loading="loading">
         <div class="header">
-            <el-button type="primary" @click="handleType('add')"
-                >{{ $t('common.add') }}</el-button>
+            <el-button type="primary" @click="handleType('add')" v-permission="PERMISSION.ASSET_CREATE">{{
+                $t('common.add') }}</el-button>
             <section>
                 <el-input v-model="inputData" style="width: 240px" placeholder="please input"
                     @keyup.enter="debounceBtn" />
@@ -11,13 +11,23 @@
         </div>
         <div class="assetTable">
             <el-table :data="tableData" style="width: 100%;padding-right:5px">
+                <el-table-column prop="owner_username" label="Owner" />
                 <el-table-column prop="name" label="Name" />
                 <el-table-column prop="category" label="Category" />
                 <el-table-column label="Status">
                     <template #default="scope">
-                        <el-tag type="primary" v-if="scope.row.status === 1">{{ scope.row.status }}</el-tag>
-                        <el-tag type="warning" v-else-if="scope.row.status === 2">{{ scope.row.status }}</el-tag>
-                        <el-tag type="danger" v-else>{{ scope.row.status }}</el-tag>
+                        <el-tag type="primary" v-if="scope.row.status === '1'">
+                            正常
+                        </el-tag>
+                        <el-tag type="warning" v-else-if="scope.row.status === '2'">
+                            维修中
+                        </el-tag>
+                        <el-tag type="danger" v-else-if="scope.row.status === '3'">
+                            已报废
+                        </el-tag>
+                        <el-tag v-else type="info">
+                            未知状态
+                        </el-tag>
                     </template>
                 </el-table-column>
                 <el-table-column prop="description" label="Description" />
@@ -25,9 +35,11 @@
                 <el-table-column label="Operation" class="op">
                     <template #default="scope">
                         <el-button type="success" @click="handleType('edit', scope.row)"
-                            style="width: 45px;">{{ $t('common.edit') }}</el-button>
-                        <el-button type="danger" @click="handleDelete(scope.row)"
-                            style="width: 45px;">{{ $t('common.delete') }}</el-button>
+                            v-permission="PERMISSION.ASSET_UPDATE" style="width: 45px;">{{
+                                $t('common.edit') }}</el-button>
+                        <el-button type="danger" @click="handleDelete(scope.row)" v-permission="PERMISSION.ASSET_DELETE"
+                            style="width: 45px;">{{
+                                $t('common.delete') }}</el-button>
                     </template>
                 </el-table-column>
             </el-table>
@@ -53,9 +65,9 @@
                         </el-form-item>
                         <el-form-item label="Status" prop="status">
                             <el-select v-model="ruleForm.status" placeholder="status">
-                                <el-option label=1 value=1 />
-                                <el-option label=2 value=2 />
-                                <el-option label=3 value=3 />
+                                <el-option label="正常" value="1" />
+                                <el-option label="维修中" value="2" />
+                                <el-option label="已报废" value="3" />
                             </el-select>
                         </el-form-item>
                         <el-form-item label="Description" prop="description">
@@ -75,13 +87,14 @@
             </template>
         </el-drawer>
         <div class="el-page">
-            <el-pagination background layout="prev, pager, next" :total="pageInfo.total"
+            <el-pagination background layout="prev, pager, next" :current-page="pageInfo.page" :total="pageInfo.total"
                 @current-change="handlePageChange" :page-size="pageInfo.pageSize" />
         </div>
     </div>
 </template>
 
 <script setup lang="ts">
+import { PERMISSION } from '@/constants/permissions';
 import { onMounted, ref, watch, computed } from 'vue';
 import { storeToRefs } from 'pinia'
 // import type { FormInstance } from 'element-plus'
@@ -98,7 +111,6 @@ const loading = computed(() => assetStore.loading)
 const types = computed(() => assetStore.types)
 const ruleForm = computed(() => assetStore.ruleForm)
 const rules = computed(() => assetStore.rules)
-const totalData = computed(() => assetStore.totalData)
 // 从 store 中解构数据和方法 对于数据会丢失响应式 所以采用 computed 包裹
 const {
     getAssetData,
@@ -108,16 +120,11 @@ const {
     resetData,
     handleDelete,
     handlePageChange,
+    searchAsset
 } = assetStore
 // 搜索资产
-function handleSearch() {
-    if (inputData.value) {
-        tableData.value = totalData.value.filter((item: any) => {
-            return item.name.includes(inputData.value);
-        });
-    } else {
-        getAssetData();
-    }
+async function handleSearch() {
+    await searchAsset(inputData.value)
 }
 
 // 防抖

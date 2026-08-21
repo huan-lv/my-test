@@ -1,7 +1,8 @@
 <template>
     <div v-loading="loading">
         <div class="header">
-            <el-button type="primary" @click="handleType('add')" v-permission="['add_users', 'view_users']">{{$t('common.add')}}</el-button>
+            <el-button type="primary" @click="handleType('add')" v-permission="PERMISSION.USER_CREATE">{{
+                $t('common.add') }}</el-button>
             <section>
                 <!-- 防抖 -->
                 <el-input v-model="inputData" style="width: 240px" placeholder="please input"
@@ -27,10 +28,10 @@
                 <!-- <el-table-column prop="value" label="Value" /> -->
                 <el-table-column label="Operation" class="op">
                     <template #default="scope">
-                        <el-button type="success" @click="handleType('edit', scope.row)"
-                            style="width: 45px;">{{$t('common.edit')}}</el-button>
-                        <el-button type="danger" @click="handleDelete(scope.row)"
-                            style="width: 45px;">{{$t('common.delete')}}</el-button>
+                        <el-button type="success" @click="handleType('edit', scope.row)" style="width: 45px;"
+                            v-permission="PERMISSION.USER_UPDATE">{{ $t('common.edit') }}</el-button>
+                        <el-button type="danger" @click="handleDelete(scope.row)" style="width: 45px;"
+                            v-permission="PERMISSION.USER_DELETE">{{ $t('common.delete') }}</el-button>
                     </template>
                 </el-table-column>
             </el-table>
@@ -47,7 +48,8 @@
                             <el-input v-model="ruleForm.username" type="text" autocomplete="off" />
                         </el-form-item>
                         <el-form-item label="password" prop="password">
-                            <el-input v-model="ruleForm.password" type="password" autocomplete="off" />
+                            <el-input v-model="ruleForm.password" type="password" autocomplete="new-password"
+                                :placeholder="types === 'Edit' ? '留空则不修改密码' : '至少 6 位密码'" />
                         </el-form-item>
                         <el-form-item label="Role" prop="role_id">
                             <el-select v-model="ruleForm.role_id" placeholder="role">
@@ -66,9 +68,9 @@
 
                         <el-form-item>
                             <el-button type="primary" @click="submitForm(ruleFormRef)">
-                                {{$t('common.submit')}}
+                                {{ $t('common.submit') }}
                             </el-button>
-                            <el-button @click="resetForm(ruleFormRef)">{{$t('common.reset')}}</el-button>
+                            <el-button @click="resetForm(ruleFormRef)">{{ $t('common.reset') }}</el-button>
                         </el-form-item>
                     </el-form>
                 </div>
@@ -82,21 +84,22 @@
 </template>
 
 <script setup lang="ts">
+import { PERMISSION } from '@/constants/permissions';
 import { getAllUserInfo, deleteUser, addUser, editUser } from '@/api/user';
 import type { UserData } from '@/api/user';
 import { onMounted, ref, reactive, computed, watch } from 'vue'
 import { ElMessageBox } from 'element-plus';
 import type { FormInstance } from 'element-plus';
 // import { ws } from '@/utils/myWebSocket';
-import {useOnline} from '@/hooks/useonline.ts'
-const {state}=useOnline()
-watch(state,()=>{
+import { useOnline } from '@/hooks/useonline.ts'
+const { state } = useOnline()
+watch(state, () => {
     console.log(state.value);
-},{immediate:true})
+}, { immediate: true })
 // 在线状态
 const mmm = ref(false)
 // 是否显示在线状态列
-const showOnline=JSON.parse(sessionStorage.getItem('userInfo')||'{}').role===1;
+const showOnline = JSON.parse(sessionStorage.getItem('userInfo') || '{}').role === 1;
 // console.log(showOnline);
 //加载
 const loading = ref(true);
@@ -111,16 +114,23 @@ const types = ref()
 //绑定模态框
 const ruleFormRef = ref()
 //validatePass
-const validatePass = (_rule: any, value: any, callback: any) => {
-    if (value === '') {
-        callback(new Error('Please input the password'))
-    } else {
-        if (value.length < 6) {
-            callback(new Error('Password must be at least 6 characters long'))
-        }
-        callback()
+const validatePass = (
+    _rule: any,
+    value: string,
+    callback: any,
+) => {
+    if (types.value === "Add" && !value) {
+        callback(new Error("请输入密码"));
+        return;
     }
-}
+
+    if (value && value.length < 6) {
+        callback(new Error("密码至少需要 6 位"));
+        return;
+    }
+
+    callback();
+};
 //表单验证规则
 const rules = reactive({
     username: [{ required: true, message: 'please input username', trigger: 'blur' }],
@@ -203,8 +213,10 @@ function handleType(type: string, item?: any,) {
         //注意：此处深/浅拷贝是必须的 避免ruleForm与item指向同一引用 造成修改表单是表格数据也会变化 造成item数据污染
         //修改密码为*****
         userId.value = item.id
-        item.password = "123456"
-        ruleForm.value = { ...item }
+        ruleForm.value = {
+            ...item,
+            password: "",
+        };
     }
     if (type === 'add') {
         drawerVisible.value = true;

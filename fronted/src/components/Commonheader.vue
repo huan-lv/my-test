@@ -32,25 +32,50 @@ import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../store/index.ts'
 import { ws } from '@/utils/myWebSocket.ts'
 import ThemeSwitcher from './ThemeSwitcher.vue'
-import {deRefresh} from "@/api/auth.ts"
+import { ElMessage } from 'element-plus'
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
-const userInfo = JSON.parse(sessionStorage.getItem("userInfo") || "{}");
+const userInfo = computed(() => authStore.userInfo)
 
 const currentRouteTitle = computed(() => {
     return route.meta.title as string || ''
 })
+//
+const getErrorMessage = (error: unknown) => {
+  if (typeof error === "string") {
+    return error;
+  }
 
-const handleLogout = () => {
-    authStore.logout()
-    deRefresh()
-    ws.send({
-        type: "logout",
-        userId: userInfo?.userId,
-    })
-    ws.close();
-    router.push('/login')
+  if (error instanceof Error && error.message) {
+    return error.message;
+  }
+
+  return "退出登录失败，请重试";
+};
+
+//
+const handleLogout = async () => {
+    const userId = authStore.userInfo?.userId;
+    try {
+        await authStore.logout();
+    } catch (err) {
+        ElMessage.error(getErrorMessage(err));
+        return;
+    }
+    //ws
+//     try {
+//     if (userId) {
+//       ws.send({
+//         type: "logout",
+//         userId,
+//       });
+//     }
+//   } catch (error) {
+//     console.warn("发送 WebSocket 退出通知失败：", error);
+//   }
+    ElMessage.success("退出登录成功");
+    await router.replace("/login");
 }
 </script>
 
