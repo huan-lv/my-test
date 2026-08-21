@@ -2,7 +2,9 @@ const express = require('express');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
-
+const authMiddle = require("../middle/auth.js");
+const { isAllow } = authMiddle;
+const { PERMISSION } = require("../config/permissions.js");
 const router = express.Router();
 //path.join路径拼接
 //temp存分片
@@ -32,9 +34,8 @@ const upload = multer({ storage });
  *   - totalChunks: 总分片数 (number)
  */
 // upload.single('chunk'))接收单个文件上传
-router.post('/chunk', upload.single('chunk'), (req, res) => {
+router.post("/chunk", authMiddle, isAllow(PERMISSION.FILE_UPLOAD), upload.single("chunk"), (req, res) => {
     const { hash, index, totalChunks } = req.body;
-
     if (!req.file) {
         return res.status(400).json({ error: '没有收到' })
     }
@@ -64,9 +65,8 @@ router.post('/chunk', upload.single('chunk'), (req, res) => {
  *   - fileName: 原始文件名（用于生成最终文件名）
  *   - totalChunks: 总分片数
  */
-router.post('/merge', (req, res) => {
+router.post("/merge", authMiddle, isAllow(PERMISSION.FILE_UPLOAD), (req, res) => {
     const { hash, fileName, totalChunks } = req.body;
-
     const chunkDir = path.join(TEMP, hash);
     // 检查分片是否齐全
     if (!fs.existsSync(chunkDir)) {
@@ -94,12 +94,13 @@ router.post('/merge', (req, res) => {
     }
     writeStream.end();
     res.json({
-        code:200,
+        code: 200,
         success: true,
         fileName: finalName,
         path: `/uploads/${finalName}`,
         message: '上传成功'
     })
-})
+}
+)
 
 module.exports = router

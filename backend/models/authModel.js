@@ -26,6 +26,41 @@ const getUserPermission = async (db, roleId) => {
   );
   return permissions.map((item) => item.name);
 };
+// -------
+// 每次请求从数据库读取当前权限 每次请求都查数据库
+const checkAllReq = async (db, userId) => {
+  const [rows] = await db.execute(
+    `
+      SELECT
+        u.id AS user_id,
+        u.username,
+        u.status,
+        r.name AS role_name,
+        GROUP_CONCAT(
+          DISTINCT p.name
+          ORDER BY p.name
+          SEPARATOR ','
+        ) AS permission_names
+      FROM users u
+      JOIN roles r ON r.id = u.role_id
+      LEFT JOIN role_permissions rp ON rp.role_id = r.id
+      LEFT JOIN permissions p ON p.id = rp.permission_id
+      WHERE u.id = ?
+      GROUP BY u.id, u.username, u.status, r.name
+    `,
+    [userId],
+  );
+  const row = rows[0];
+  if (!row) return null;
+  return {
+    userId: row.user_id,
+    username: row.username,
+    status: row.status,
+    role: row.role_name,
+    permissions: row.permission_names ? row.permission_names.split(",") : []
+  }
+}
+
 //注册用户
 const regUser = async (db, data) => {
   const [user] = await db.execute(
@@ -40,5 +75,6 @@ module.exports = {
   searchUserByName,
   getUserPermission,
   regUser,
-  searchUserById
+  searchUserById,
+  checkAllReq
 };

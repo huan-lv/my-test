@@ -6,6 +6,8 @@ const {
 } = require("../models/authModel.js");
 const { comPwd, hashPwd } = require("../utils/pwd.js");
 const { gernerateAccessToken, gernerateRefreshToken } = require("../utils/jwt.js");
+const { getRoleByName } = require("../models/userModel.js");
+const { ROLE } = require("../config/permissions.js")
 const login = async (req, res) => {
   try {
     const { username, password, isRemember } = req.body;
@@ -34,7 +36,7 @@ const login = async (req, res) => {
     }
     //得到该用户的权限名
     const permissions = await getUserPermission(req.db, user.role_id);
-    //生成token
+    //输入载荷payload 生成token
     const AccessToken = gernerateAccessToken({
       userId: user.id,
     });
@@ -72,29 +74,83 @@ const login = async (req, res) => {
 //注册用户
 const register = async (req, res) => {
   try {
-    let { username, password, roleId, status } = req.body;
-    //加密
-    password = await hashPwd(password);
-    const per = await regUser(req.db, [username, password, roleId, status]);
-    return res.status(200).json({
-      code: 200,
+    let { username, password } = req.body;
+
+    username =
+      typeof username === "string"
+        ? username.trim()
+        : "";
+
+    if (!username || !password) {
+      return res.status(400).json({
+        code: 400,
+        message: "用户名和密码不能为空",
+      });
+    }
+
+    if (password.length < 6) {
+      return res.status(400).json({
+        code: 400,
+        message: "密码不能少于 6 位",
+      });
+    }
+
+    const existingUser = await searchUserByName(
+      req.db,
+      username,
+    );
+
+    if (existingUser) {
+      return res.status(409).json({
+        code: 409,
+        message: "用户名已存在",
+      });
+    }
+
+    const defaultRole = await getRoleByName(
+      req.db,
+      ROLE.USER,
+    );
+
+    if (!defaultRole) {
+      return res.status(500).json({
+        code: 500,
+        message: "默认用户角色不存在",
+      });
+    }
+
+    const hashedPassword = await hashPwd(password);
+
+    const result = await regUser(req.db, [
+      username,
+      hashedPassword,
+      defaultRole.id,
+      1,
+    ]);
+
+    return res.status(201).json({
+      code: 201,
+      data: {
+        id: result.insertId,
+      },
       message: "注册成功",
     });
-  } catch (err) {
-    console.log(err, "错误");
+  } catch (error) {
+    console.error("注册失败:", error);
+
     return res.status(500).json({
       code: 500,
-      message: "服务错误",
+      message: "服务器内部错误",
     });
   }
 };
-const OAuthLogin = async (req, res,next) => {
+const OAuthLogin = async (req, res, next) => {
   try {
-    let { username, password, roleId, status,auth_type} = req.body;
+    let { username, password, roleId, status, auth_type } = req.body;
     let user = await searchUserByName(req.db, username);
     if (!user) {
       password = await hashPwd(password);
-      const per = await regUser(req.db, [username,null, roleId, status,auth_type]);
+      const per = await regUser(req.db, [username, null, roleId, status, auth_type]);
       user = per;
     }
     //登录
@@ -118,7 +174,7 @@ const OAuthLogin = async (req, res,next) => {
       username: username,
       role: user.role_id,
     };
-    req.user=userInfo;
+    req.user = userInfo;
     // //返回
     // return res.json({
     //   code: 200,

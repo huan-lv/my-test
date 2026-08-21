@@ -62,7 +62,7 @@ app.get("/health", (_req, res) => {
 const PORT = process.env.PORT || 3000;
 const server = http.createServer(app);
 const WebSocketServer=require('./utils/websocket.js')
-const wss=new WebSocketServer({server});
+const wss=new WebSocketServer(server,pool);
 //ai对话端点
 app.use("/api", require("./routes/ai.js"));
 app.get("/api/health", (_req, res) => {

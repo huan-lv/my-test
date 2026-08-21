@@ -33,7 +33,7 @@ INSERT INTO sys_lang (lang_key, zh_cn, en) VALUES
 ('asset.category','资产分类','Asset Category'),
 ('user.list','用户列表','User List'),
 ('user.level','用户等级','User Level'),
-('common.error', '错误', 'Error')
+('common.error', '错误', 'Error');
 
 ALTER TABLE sys_lang 
 ADD COLUMN `jp` VARCHAR(500) NOT NULL DEFAULT '' COMMENT '日语文案',
@@ -103,4 +103,4 @@ SET
   END;
 
   INSERT INTO sys_lang (lang_key, zh_cn, en, jp, ko) VALUES 
-  ('alert.login', '登录成功', 'Login Success', 'ログイン成功', '로그인 성공')
+  ('alert.login', '登录成功', 'Login Success', 'ログイン成功', '로그인 성공');
